@@ -27,7 +27,7 @@ try {
   await page.goto(origin);
   await page.locator("h1").waitFor();
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match(await page.locator("h1").innerText(), /Твой лейбл/);
+  assert.match(await page.locator("h1").innerText(), /Лейбл и артист/);
   assert.equal(await page.locator("main > section").count(), 8);
   assert.equal(
     new URL(await page.locator("link[rel=canonical]").getAttribute("href"))
@@ -60,7 +60,7 @@ try {
   await page
     .getByRole("tabpanel")
     .filter({ visible: true })
-    .getByRole("img", { name: /Реальный кабинет тестового артиста/ })
+    .getByRole("img", { name: /Демонстрационный мобильный кабинет артиста/ })
     .waitFor();
   await page
     .getByRole("tab", { name: "Artist Dashboard", exact: true })
@@ -73,14 +73,18 @@ try {
   );
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const image = page.locator("main > section").first().getByRole("img");
+    const image = page
+      .locator("main > section")
+      .first()
+      .getByRole("img")
+      .first();
     await image.evaluate(async (element) => {
       await element.decode();
     });
     assert.ok(await image.evaluate((element) => element.naturalWidth > 0));
     assert.match(
       await image.evaluate((element) => element.currentSrc),
-      new RegExp(width < 640 ? "label-mobile" : "label-desktop"),
+      /label-mobile/,
     );
   }
   assert.equal(

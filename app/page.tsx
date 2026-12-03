@@ -13,7 +13,9 @@ import {
   TrendingUp,
   ChartNoAxesCombined,
 } from "lucide-react";
-import ProductPreview from "@/components/landing/ProductPreview";
+import ProductPreview, {
+  CollaborationPreview,
+} from "@/components/landing/ProductPreview";
 import {
   MobileMenu,
   ProductTabs,
@@ -24,9 +26,9 @@ import { features, faq, steps } from "@/lib/landing/content";
 import styles from "./landing.module.css";
 
 const origin = siteOrigin();
-const title = "UNIT — рабочая среда для независимых лейблов";
+const title = "UNIT — прозрачная работа лейбла и артиста";
 const description =
-  "Управляйте ростером, согласовывайте релизы, ставьте задачи и работайте с артистами в одной системе.";
+  "Общий план, понятные сроки и прозрачные согласования. UNIT помогает лейблу и артисту работать на общий результат.";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title,
@@ -96,21 +98,21 @@ export default function LandingPage() {
       <main id="main">
         <section className="max-w-[1240px] mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-12">
           <p className="text-[10px] sm:text-[12px] tracking-[0.14em] font-medium mb-6">
-            Рабочая среда для независимых лейблов
+            Рабочая среда лейбла и артиста
           </p>
           <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-16 items-end mb-12 sm:mb-16">
-            <h1 className="text-[clamp(42px,6.6vw,88px)] leading-[0.99] tracking-[-0.065em] font-medium max-w-[740px]">
-              Твой лейбл.
+            <h1 className="text-[clamp(38px,5.7vw,76px)] leading-[0.99] tracking-[-0.065em] font-medium max-w-[740px]">
+              Лейбл и артист.
               <br />
-              Твоя команда.
+              Общий план.
               <br />
-              <span className="text-[#E23A34]">Одна система.</span>
+              <span className="text-[#E23A34]">Общий результат.</span>
             </h1>
             <div className="max-w-[390px] lg:pb-2">
               <p className="text-[16px] sm:text-[18px] leading-[1.65] text-[#6E6D73]">
-                Собери ростер, релизы и работу команды в одном месте. Получай
-                материалы от артистов, согласовывай решения и следи за задачами
-                и результатами.
+                В UNIT лейбл и артист видят общий план, сроки и решения.
+                Согласовывайте релизы, двигайтесь по задачам и понимайте, что
+                каждый делает для общего результата.
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <a
@@ -130,8 +132,8 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <h2 className="sr-only">Ростер и работа лейбла в UNIT</h2>
-          <ProductPreview mode="label" eager />
+          <h2 className="sr-only">Два кабинета — один план релиза</h2>
+          <CollaborationPreview />
           <div className="flex flex-wrap justify-between gap-3 mt-4 text-[11px] text-[#6E6D73]">
             <span>Create. Connect. Grow.</span>
             <a href="#product" className="flex items-center gap-2">
@@ -143,12 +145,12 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-20">
             <div>
               <h2 id="problem-title" className={styles.heading}>
-                Работа лейбла не должна теряться в переписках.
+                Взаимодействие проще, когда всё понятно обоим.
               </h2>
               <p className={styles.copy}>
                 Демо в мессенджерах. Файлы в облаках. Согласования в чатах.
-                Задачи в таблицах. UNIT собирает работу лейбла с артистами в
-                одном пространстве.
+                Задачи в таблицах. В UNIT обе стороны видят, что согласовано,
+                кто за что отвечает и какой шаг следующий.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
@@ -200,7 +202,7 @@ export default function LandingPage() {
               {
                 id: "labels",
                 title: "Для лейблов",
-                text: "Управляй ростером, получай материалы, согласовывай релизы и организуй работу команды в единой системе.",
+                text: "Собирай работу команды и артистов вокруг общего плана. Согласовывай материалы, обозначай сроки и давай понятную обратную связь.",
                 items: [
                   "Ростер артистов",
                   "Согласование релизов",
@@ -212,7 +214,7 @@ export default function LandingPage() {
               {
                 id: "artists",
                 title: "Для артистов",
-                text: "Собери свою музыку в одном месте, управляй демо и релизами, делись материалами и работай с командой.",
+                text: "Видь план работы с лейблом, передавай материалы и получай обратную связь. Понимай, что уже принято и какой шаг сделать дальше.",
                 items: [
                   "Библиотека музыки",
                   "Управление демо",
@@ -326,7 +328,7 @@ export default function LandingPage() {
               Настоящий рабочий процесс. Без лишних инструментов.
             </h2>
             <p className="text-[12px] text-[#6E6D73] mt-5 sm:max-w-[180px]">
-              Реальные кабинеты UNIT. Скриншоты тестовой организации.
+              Мобильные примеры совместной работы. Имена и данные вымышлены.
             </p>
           </div>
           <ProductTabs
@@ -369,14 +371,14 @@ export default function LandingPage() {
         <section className={`${styles.section} pb-16 sm:pb-24`}>
           <div className="border-t-[0.5px] border-[#ECEAE5] pt-12 sm:pt-20 grid lg:grid-cols-[1.5fr_1fr] gap-8 items-end">
             <h2 className="text-[clamp(36px,4.7vw,64px)] leading-[1.05] font-medium tracking-[-0.05em]">
-              Развивай лейбл.
+              Работайте вместе.
               <br />
-              Работай с артистами в UNIT.
+              Двигайтесь к общему результату.
             </h2>
             <div>
               <p className="text-[15px] text-[#6E6D73] leading-relaxed mb-6">
-                Начни с кабинета лейбла. Пригласи артистов и собери подготовку
-                релизов, задачи и согласования в одном месте.
+                Пригласи артистов в UNIT. Общий план, понятные решения и
+                обратная связь помогут команде двигать проекты вперёд.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a className={primary} href="/signup?role=label">
@@ -402,7 +404,7 @@ export default function LandingPage() {
               UNIT.
             </Link>
             <p className="text-[12px] text-[#6E6D73] max-w-[260px] mt-3">
-              Рабочая среда лейбла для сотрудничества с артистами.
+              Эффективное и прозрачное взаимодействие лейбла и артиста.
             </p>
           </div>
           <nav

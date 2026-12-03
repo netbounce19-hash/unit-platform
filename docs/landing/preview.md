@@ -28,8 +28,10 @@ A future first-party collector can measure landing-to-signup and visitor-to-role
 
 Private Sharing remains marked in development. Multiple simultaneous label relationships are described as planned because the current cabinet resolves one artist and organization. Add reviewed legal documents and a verified contact only when available. Choose the canonical domain through `NEXT_PUBLIC_SITE_URL`. Review this stacked PR and the existing dependencies before a separate deployment approval.
 
-## Product screenshots
+## Product illustrations
 
-The landing uses static, unmodified captures of the published Beget app taken on 2026-12-03. Desktop viewport is 1440 × 900, mobile is 390 × 844. `public/landing/label-*.webp` shows `/label/artists/[id]` for UNIT Demo Artist. `artist-*.webp` shows `/dashboard` for the same test artist. Only test organization data is present. The general roster was excluded to avoid publishing another artist name. Images were losslessly encoded to WebP, with no UI redrawing or added metrics. Desktop and mobile sources are selected through Next.js getImageProps and picture. No credentials or authenticated requests are used to display the captures.
+The landing illustrates the mobile cabinet design using two isolated, read-only examples with fictional data. Mira Vey and Sever Records prepare the same single with matching dates, approval states and next steps. These are marketing illustrations, not screenshots of live accounts. Captions and alt text identify their demonstration purpose.
 
-Positioning and primary CTAs now prioritize independent labels. Artist onboarding remains the secondary path. Product tabs open the label cabinet first.
+Source is tests/landing/mobile-previews.html. Reproduce captures with tests/landing/capture-mobile-previews.mjs and UNIT_PLAYWRIGHT_MODULE / UNIT_SHARP_MODULE pointing to available installations. The script uses local fonts and never calls Supabase. Each screen is 390 by 740 CSS pixels captured at double density. The landing renders the two mobile assets in the hero, with horizontal scrolling on small screens, and individually in product tabs. The earlier live screenshots have been removed.
+
+Positioning emphasizes efficient, transparent collaboration between labels and artists towards shared results. Label signup remains the primary CTA, and artist signup remains directly available.
