@@ -24,9 +24,9 @@ import { features, faq, steps } from "@/lib/landing/content";
 import styles from "./landing.module.css";
 
 const origin = siteOrigin();
-const title = "UNIT — платформа для артистов и музыкальных лейблов";
+const title = "UNIT — рабочая среда для независимых лейблов";
 const description =
-  "UNIT объединяет музыку, демо, релизы и совместную работу артистов и лейблов в одной системе.";
+  "Управляйте ростером, согласовывайте релизы, ставьте задачи и работайте с артистами в одной системе.";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title,
@@ -45,15 +45,15 @@ export const metadata: Metadata = {
 };
 const nav = [
   ["Возможности", "#features"],
-  ["Для артистов", "#artists"],
   ["Для лейблов", "#labels"],
+  ["Для артистов", "#artists"],
   ["Как это работает", "#workflow"],
 ];
 const primary =
   "inline-flex justify-center items-center gap-3 min-h-11 rounded-full bg-[#17161A] text-white text-[14px] font-medium px-[18px] py-[10px] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17161A]";
 const secondary =
   "inline-flex justify-center items-center gap-3 min-h-11 rounded-full border border-[#E5E3DE] bg-white text-[14px] font-medium px-[18px] py-[10px] hover:border-[#D2D0CB] focus-visible:outline-2 focus-visible:outline-offset-4";
-const icons = [Library, Link2, Disc3, Users, TrendingUp, ChartNoAxesCombined];
+const icons = [Users, Disc3, Library, TrendingUp, ChartNoAxesCombined, Link2];
 export default function LandingPage() {
   return (
     <div className={styles.landing}>
@@ -86,8 +86,8 @@ export default function LandingPage() {
             <a href="/login" className="text-[13px]">
               Войти
             </a>
-            <a href="/signup" className={secondary}>
-              Создать аккаунт <ArrowUpRight size={15} />
+            <a href="/signup?role=label" className={secondary}>
+              Подключить лейбл <ArrowUpRight size={15} />
             </a>
           </div>
           <MobileMenu />
@@ -96,41 +96,42 @@ export default function LandingPage() {
       <main id="main">
         <section className="max-w-[1240px] mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-12">
           <p className="text-[10px] sm:text-[12px] tracking-[0.14em] font-medium mb-6">
-            Платформа для музыкальной индустрии
+            Рабочая среда для независимых лейблов
           </p>
           <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-16 items-end mb-12 sm:mb-16">
             <h1 className="text-[clamp(42px,6.6vw,88px)] leading-[0.99] tracking-[-0.065em] font-medium max-w-[740px]">
-              Твоя музыка.
+              Твой лейбл.
               <br />
               Твоя команда.
               <br />
-              <span className="text-[#E23A34]">Твой рост.</span>
+              <span className="text-[#E23A34]">Одна система.</span>
             </h1>
             <div className="max-w-[390px] lg:pb-2">
               <p className="text-[16px] sm:text-[18px] leading-[1.65] text-[#6E6D73]">
-                От первого демо до релиза и продвижения. Управляй музыкой,
-                сотрудничай с лейблами и развивай проекты в единой системе.
+                Собери ростер, релизы и работу команды в одном месте. Получай
+                материалы от артистов, согласовывай решения и следи за задачами
+                и результатами.
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <a
-                  href="/signup?role=artist"
-                  data-landing-event="hero_artist_cta"
-                  className={primary}
-                >
-                  Начать как артист <ArrowUpRight size={16} />
-                </a>
-                <a
                   href="/signup?role=label"
                   data-landing-event="hero_label_cta"
+                  className={primary}
+                >
+                  Подключить лейбл <ArrowUpRight size={16} />
+                </a>
+                <a
+                  href="/signup?role=artist"
+                  data-landing-event="hero_artist_cta"
                   className={secondary}
                 >
-                  Для лейблов
+                  Я артист
                 </a>
               </div>
             </div>
           </div>
-          <h2 className="sr-only">Материалы и подготовка релиза в UNIT</h2>
-          <ProductPreview compact />
+          <h2 className="sr-only">Ростер и работа лейбла в UNIT</h2>
+          <ProductPreview mode="label" eager />
           <div className="flex flex-wrap justify-between gap-3 mt-4 text-[11px] text-[#6E6D73]">
             <span>Create. Connect. Grow.</span>
             <a href="#product" className="flex items-center gap-2">
@@ -142,12 +143,12 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-20">
             <div>
               <h2 id="problem-title" className={styles.heading}>
-                Музыкальная работа не должна теряться в переписках.
+                Работа лейбла не должна теряться в переписках.
               </h2>
               <p className={styles.copy}>
                 Демо в мессенджерах. Файлы в облаках. Согласования в чатах.
-                Задачи в таблицах. UNIT объединяет всё это в одном рабочем
-                пространстве.
+                Задачи в таблицах. UNIT собирает работу лейбла с артистами в
+                одном пространстве.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
@@ -197,18 +198,6 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-2 gap-5">
             {[
               {
-                id: "artists",
-                title: "Для артистов",
-                text: "Собери свою музыку в одном месте, управляй демо и релизами, делись материалами и работай с командой.",
-                items: [
-                  "Библиотека музыки",
-                  "Управление демо",
-                  "Совместная подготовка релизов",
-                ],
-                role: "artist",
-                cta: "Создать кабинет артиста",
-              },
-              {
                 id: "labels",
                 title: "Для лейблов",
                 text: "Управляй ростером, получай материалы, согласовывай релизы и организуй работу команды в единой системе.",
@@ -219,6 +208,18 @@ export default function LandingPage() {
                 ],
                 role: "label",
                 cta: "Подключить лейбл",
+              },
+              {
+                id: "artists",
+                title: "Для артистов",
+                text: "Собери свою музыку в одном месте, управляй демо и релизами, делись материалами и работай с командой.",
+                items: [
+                  "Библиотека музыки",
+                  "Управление демо",
+                  "Совместная подготовка релизов",
+                ],
+                role: "artist",
+                cta: "Создать кабинет артиста",
               },
             ].map((item) => (
               <article
@@ -258,7 +259,7 @@ export default function LandingPage() {
           aria-labelledby="features-title"
         >
           <h2 id="features-title" className={`${styles.heading} max-w-[600px]`}>
-            Всё необходимое для работы над музыкой.
+            От ростера до выпуска и продвижения.
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 mt-10">
             {features.map((feature, i) => {
@@ -293,7 +294,7 @@ export default function LandingPage() {
           aria-labelledby="workflow-title"
         >
           <h2 id="workflow-title" className={`${styles.heading} max-w-[680px]`}>
-            От музыки до совместной работы — четыре шага.
+            Организуй работу лейбла за четыре шага.
           </h2>
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
             {steps.map(([title, text], i) => (
@@ -325,11 +326,11 @@ export default function LandingPage() {
               Настоящий рабочий процесс. Без лишних инструментов.
             </h2>
             <p className="text-[12px] text-[#6E6D73] mt-5 sm:max-w-[180px]">
-              Пример интерфейса UNIT. Все имена и материалы демонстрационные.
+              Реальные кабинеты UNIT. Скриншоты тестовой организации.
             </p>
           </div>
           <ProductTabs
-            artist={<ProductPreview />}
+            artist={<ProductPreview mode="artist" />}
             label={<ProductPreview mode="label" />}
           />
         </section>
@@ -337,7 +338,7 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-20">
             <div>
               <h2 id="trust-title" className={styles.heading}>
-                Музыка остаётся под твоим контролем.
+                Доступ к музыке — по договорённости.
               </h2>
               <p className={styles.copy}>
                 Материалы артиста не становятся автоматически доступными всем
@@ -368,22 +369,22 @@ export default function LandingPage() {
         <section className={`${styles.section} pb-16 sm:pb-24`}>
           <div className="border-t-[0.5px] border-[#ECEAE5] pt-12 sm:pt-20 grid lg:grid-cols-[1.5fr_1fr] gap-8 items-end">
             <h2 className="text-[clamp(36px,4.7vw,64px)] leading-[1.05] font-medium tracking-[-0.05em]">
-              Музыка движется вперёд.
+              Развивай лейбл.
               <br />
-              Работай с ней по-новому.
+              Работай с артистами в UNIT.
             </h2>
             <div>
               <p className="text-[15px] text-[#6E6D73] leading-relaxed mb-6">
-                UNIT объединяет артистов, лейблы и музыкальные процессы в одном
-                пространстве.
+                Начни с кабинета лейбла. Пригласи артистов и собери подготовку
+                релизов, задачи и согласования в одном месте.
               </p>
               <div className="flex flex-wrap gap-3">
-                <a className={primary} href="/signup">
-                  Создать аккаунт
+                <a className={primary} href="/signup?role=label">
+                  Подключить лейбл
                   <ArrowUpRight size={15} />
                 </a>
-                <a className={secondary} href="/signup?role=label">
-                  Для лейблов
+                <a className={secondary} href="/signup?role=artist">
+                  Я артист
                 </a>
               </div>
             </div>
@@ -401,7 +402,7 @@ export default function LandingPage() {
               UNIT.
             </Link>
             <p className="text-[12px] text-[#6E6D73] max-w-[260px] mt-3">
-              Единая рабочая среда для независимой музыкальной индустрии.
+              Рабочая среда лейбла для сотрудничества с артистами.
             </p>
           </div>
           <nav
@@ -411,7 +412,7 @@ export default function LandingPage() {
             {[
               ...nav.slice(0, 3),
               ["Войти", "/login"],
-              ["Регистрация", "/signup"],
+              ["Регистрация", "/signup?role=label"],
             ].map(([text, href]) => (
               <a key={href} href={href}>
                 {text}

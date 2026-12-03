@@ -4,8 +4,8 @@ import { emitLandingEvent, type LandingEvent } from "@/lib/landing/analytics";
 import { Menu, X } from "lucide-react";
 export const navItems = [
   ["Возможности", "#features"],
-  ["Для артистов", "#artists"],
   ["Для лейблов", "#labels"],
+  ["Для артистов", "#artists"],
   ["Как это работает", "#workflow"],
 ];
 export function LandingEvents() {
@@ -64,8 +64,8 @@ export function MobileMenu() {
           <a className="px-3 py-3" href="/login">
             Войти
           </a>
-          <a className="px-3 py-3 font-medium" href="/signup">
-            Создать аккаунт
+          <a className="px-3 py-3 font-medium" href="/signup?role=label">
+            Подключить лейбл
           </a>
         </nav>
       )}
@@ -88,7 +88,7 @@ export function ProductTabs({
         aria-label="Посмотреть кабинет"
         className="inline-flex flex-wrap gap-1 p-1 rounded-[12px] border border-[#E5E3DE] mb-6"
       >
-        {["Artist Dashboard", "Label Dashboard"].map((name, index) => (
+        {["Label Dashboard", "Artist Dashboard"].map((name, index) => (
           <button
             key={name}
             ref={(element) => {
@@ -121,7 +121,7 @@ export function ProductTabs({
           </button>
         ))}
       </div>
-      {[artist, label].map((view, index) => (
+      {[label, artist].map((view, index) => (
         <div
           key={index}
           id={`preview-panel-${index}`}

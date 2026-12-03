@@ -27,7 +27,7 @@ try {
   await page.goto(origin);
   await page.locator("h1").waitFor();
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match(await page.locator("h1").innerText(), /Твоя музыка/);
+  assert.match(await page.locator("h1").innerText(), /Твой лейбл/);
   assert.equal(await page.locator("main > section").count(), 8);
   assert.equal(
     new URL(await page.locator("link[rel=canonical]").getAttribute("href"))
@@ -48,20 +48,46 @@ try {
     );
   }
   await page.screenshot({ path: `${output}/desktop.png`, fullPage: true });
-  await page.getByRole("tab", { name: "Label Dashboard", exact: true }).click();
+  assert.equal(
+    await page
+      .getByRole("tab", { name: "Label Dashboard", exact: true })
+      .getAttribute("aria-selected"),
+    "true",
+  );
+  await page
+    .getByRole("tab", { name: "Artist Dashboard", exact: true })
+    .click();
   await page
     .getByRole("tabpanel")
     .filter({ visible: true })
-    .getByText("Артисты и проекты")
+    .getByRole("img", { name: /Реальный кабинет тестового артиста/ })
     .waitFor();
   await page
-    .getByRole("tab", { name: "Label Dashboard", exact: true })
+    .getByRole("tab", { name: "Artist Dashboard", exact: true })
     .press("ArrowLeft");
   assert.equal(
     await page
-      .getByRole("tab", { name: "Artist Dashboard", exact: true })
+      .getByRole("tab", { name: "Label Dashboard", exact: true })
       .getAttribute("aria-selected"),
     "true",
+  );
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const image = page.locator("main > section").first().getByRole("img");
+    await image.evaluate(async (element) => {
+      await element.decode();
+    });
+    assert.ok(await image.evaluate((element) => element.naturalWidth > 0));
+    assert.match(
+      await image.evaluate((element) => element.currentSrc),
+      new RegExp(width < 640 ? "label-mobile" : "label-desktop"),
+    );
+  }
+  assert.equal(
+    await page
+      .locator('[data-landing-event="hero_label_cta"]')
+      .getAttribute("href"),
+    "/signup?role=label",
   );
   await page.getByText("Для кого создан UNIT?", { exact: true }).click();
   assert.equal(await page.locator("details[open]").count(), 1);
@@ -110,7 +136,8 @@ try {
     "PASS eight sections, H1, canonical, robots, all anchors, seven widths, keyboard tabs, FAQ, mobile menu, no external requests",
   );
   await page
-    .getByRole("link", { name: "Начать как артист", exact: true })
+    .getByRole("link", { name: "Я артист", exact: true })
+    .first()
     .click();
   await page
     .getByRole("textbox", { name: "Имя артиста", exact: true })
