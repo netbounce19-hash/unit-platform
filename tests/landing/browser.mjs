@@ -316,10 +316,10 @@ try {
     false,
   );
   await touchPage.mouse.move(150, 200);
-  assert.equal(
-    await touchPage.locator('[data-slot="interactive-grid"] rect').count(),
-    0,
-    "no decorative grid on touch",
+  await touchPage.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-slot="interactive-grid"] rect').length >
+      0,
   );
   await touchContext.close();
   console.log(

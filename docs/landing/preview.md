@@ -12,15 +12,15 @@ The inline form and /login share lib/supabase/login-actions.ts. Supabase login/r
 
 ## Visual interaction
 
-The supplied InteractiveGrid in components/ui/interactive-grid.tsx uses 41.6px cells that highlight under the pointer and fade over 1 second. Events are coalesced with requestAnimationFrame. Resize, bounds and cleanup are handled. Touch/reduced-motion preferences disable the grid. A small heading entry lasts 600ms and stays readable from its first paint. The login panel is stable. There is no continuous animation.
+The supplied InteractiveGrid in components/ui/interactive-grid.tsx uses 41.6px cells that highlight under the pointer and fade over 1 second. Events are coalesced with requestAnimationFrame. Resize, bounds and cleanup are handled. Mouse, pen and single-finger touch highlight cells. Passive touch listeners preserve native scrolling and pinch gestures. A 120ms release delay lets quick taps paint before fading. Reduced-motion preferences disable the grid. A small heading entry lasts 600ms and stays readable from its first paint. The login panel is stable. There is no continuous animation.
 
 ## Verification
 
 Run npx tsc --noEmit, npm run lint and npm run build -- --webpack. The historic repository-wide lint baseline is 36 errors / 34 warnings. Default Turbopack previously failed filesystem-root validation for symlinked worktree dependencies.
 
-Tests in tests/landing/browser.mjs run against a local production build using Playwright and installed Chrome. Supported overrides are UNIT_PLAYWRIGHT_MODULE, UNIT_CHROME_PATH, UNIT_LANDING_URL, UNIT_CANONICAL_ORIGIN and UNIT_LANDING_OUTPUT. Tests verify metadata, image/feedback removal, bottom waitlist position, seven widths (320–1440), login placement, password-reset validation, role signup and absence of external marketing requests. Screenshots default to /private/tmp/unit-landing-artifacts.
+Tests in tests/landing/browser.mjs run against a local production build using Playwright and installed Chrome. Supported overrides are UNIT_PLAYWRIGHT_MODULE, UNIT_CHROME_PATH, UNIT_LANDING_URL, UNIT_CANONICAL_ORIGIN and UNIT_LANDING_OUTPUT. Tests verify metadata, image/feedback removal, bottom waitlist position, seven widths (320–1440), login placement, password-reset validation, role signup and absence of external marketing requests. Screenshots default to /private/tmp/unit-landing-artifacts. tests/landing/mobile-grid.mjs exercises actual Chromium touch gestures at four phone widths, native scrolling, tap/drag fading, links, input focus and reduced motion. Physical iOS/Android devices still need a manual check.
 
-Mailbox confirmation, delivery of reset emails and fresh invitation acceptance need a controlled mailbox. No auth settings are modified. No production deployment is performed by this branch.
+Mailbox confirmation, delivery of reset emails and fresh invitation acceptance need a controlled mailbox. No auth settings are modified. The approved landing was published on Beget at https://unit.45-12-238-136.sslip.io/ on 2026-12-03. Landing/auth integration files were overlaid onto the existing Beget source snapshot, retaining its current cabinets, account-home routing and standalone deployment configuration. The Telegram waitlist uses a persistent private host directory at /opt/unit-data/waitlist. No database migrations, Auth settings or media worker changes were applied.
 
 ## Waitlist storage
 

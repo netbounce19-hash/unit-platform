@@ -23,12 +23,14 @@ export function InteractiveGrid({
     const parent = svg?.parentElement;
     if (!svg || !parent) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     let dimensions = { columns: 0, rows: 0 };
     let frame = 0;
+    let releaseTimer = 0;
     let nextActive: number | null = null;
-    const enabled = () => !reduced.matches && finePointer.matches;
+    const enabled = () => !reduced.matches;
     const reset = () => {
+      clearTimeout(releaseTimer);
+      releaseTimer = 0;
       cancelAnimationFrame(frame);
       frame = 0;
       nextActive = null;
@@ -52,18 +54,19 @@ export function InteractiveGrid({
     };
     const observer = new ResizeObserver(measure);
     observer.observe(svg);
-    const move = (event: PointerEvent) => {
-      if (!enabled() || event.pointerType !== "mouse") return;
+    const highlight = (clientX: number, clientY: number) => {
+      if (!enabled()) return;
+      clearTimeout(releaseTimer);
       const bounds = svg.getBoundingClientRect();
-      const column = Math.floor((event.clientX - bounds.left) / side);
-      const row = Math.floor((event.clientY - bounds.top) / side);
+      const column = Math.floor((clientX - bounds.left) / side);
+      const row = Math.floor((clientY - bounds.top) / side);
       nextActive =
         column >= 0 &&
         row >= 0 &&
         column < dimensions.columns &&
         row < dimensions.rows &&
-        event.clientX < bounds.right &&
-        event.clientY < bounds.bottom
+        clientX < bounds.right &&
+        clientY < bounds.bottom
           ? row * dimensions.columns + column
           : null;
       if (!frame)
@@ -72,17 +75,50 @@ export function InteractiveGrid({
           frame = 0;
         });
     };
-    parent.addEventListener("pointermove", move);
-    parent.addEventListener("pointerleave", reset);
+    const move = (event: PointerEvent) => {
+      // Touch Events keep following the finger during native scrolling,
+      // which can cancel the equivalent Pointer Events stream.
+      if (event.pointerType !== "touch")
+        highlight(event.clientX, event.clientY);
+    };
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") reset();
+    };
+    const touch = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        reset();
+        return;
+      }
+      const finger = event.touches[0];
+      highlight(finger.clientX, finger.clientY);
+    };
+    const release = () => {
+      // Let even a quick tap paint before starting the existing fade-out.
+      clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(reset, 120);
+    };
+    parent.addEventListener("pointerdown", move, { passive: true });
+    parent.addEventListener("pointermove", move, { passive: true });
+    parent.addEventListener("pointerleave", leave);
+    parent.addEventListener("pointercancel", leave);
+    parent.addEventListener("touchstart", touch, { passive: true });
+    parent.addEventListener("touchmove", touch, { passive: true });
+    parent.addEventListener("touchend", release, { passive: true });
+    parent.addEventListener("touchcancel", reset, { passive: true });
     reduced.addEventListener("change", measure);
-    finePointer.addEventListener("change", measure);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(releaseTimer);
       observer.disconnect();
+      parent.removeEventListener("pointerdown", move);
       parent.removeEventListener("pointermove", move);
-      parent.removeEventListener("pointerleave", reset);
+      parent.removeEventListener("pointerleave", leave);
+      parent.removeEventListener("pointercancel", leave);
+      parent.removeEventListener("touchstart", touch);
+      parent.removeEventListener("touchmove", touch);
+      parent.removeEventListener("touchend", release);
+      parent.removeEventListener("touchcancel", reset);
       reduced.removeEventListener("change", measure);
-      finePointer.removeEventListener("change", measure);
     };
   }, [side]);
 
