@@ -23,3 +23,13 @@ Run npx tsc --noEmit, npm run lint and npm run build -- --webpack. The historic 
 Tests in tests/landing/browser.mjs run against a local production build using Playwright and installed Chrome. Supported overrides are UNIT_PLAYWRIGHT_MODULE, UNIT_CHROME_PATH, UNIT_LANDING_URL, UNIT_CANONICAL_ORIGIN and UNIT_LANDING_OUTPUT. Tests verify metadata, the feedback recipient, seven widths (320–1440), login placement, password-reset validation, role signup and absence of external marketing requests. Screenshots default to /private/tmp/unit-landing-artifacts.
 
 Mailbox confirmation, delivery of reset emails and fresh invitation acceptance need a controlled mailbox. No auth settings are modified. No production deployment is performed by this branch.
+
+## Waitlist storage
+
+The landing includes account-type selection and role-aware registration inside the login panel. Account type is a UI preference; existing membership determines the destination after authentication.
+
+The Telegram waitlist posts to /api/waitlist and saves only a normalized public username and timestamp on the application's own server. No Supabase migration, credentials or external data service is required. Set UNIT_WAITLIST_DIR to an absolute private directory on a persistent writable filesystem, outside public/. The local preview uses /private/tmp/unit-waitlist-preview. Without a configured writable directory the API returns 503 and the UI shows an error.
+
+Before deploying on Beget, mount a persistent host directory or named Docker volume at /var/lib/unit/waitlist, set UNIT_WAITLIST_DIR=/var/lib/unit/waitlist, and ensure the application's runtime user can write it. Container replacement must reuse this volume. Back up this directory with the other application data. Entries are private 0600 JSON files named by a hash of the normalized handle. There is no public listing endpoint. Authorized operators can review the files on the server. No automatic Telegram messages are sent.
+
+Atomic temporary-file writes, fsync and hard-link publication preserve one complete entry per username across concurrent submissions. Duplicate submissions return the same success response. The route checks same-origin requests, bounds payloads, validates usernames, includes a honeypot and limits valid submissions to 60/minute per application process. This backpressure is for the single-VPS deployment; it is not a distributed rate limiter.

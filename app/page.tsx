@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { siteOrigin, mailtoLink } from "@/lib/siteUrl";
 import AuthReturn from "@/components/landing/AuthReturn";
 import InlineLogin from "@/components/landing/InlineLogin";
+import Waitlist from "@/components/landing/Waitlist";
 import { InteractiveGrid } from "@/components/ui/interactive-grid";
 import Artwork from "@/components/landing/Artwork";
 import { LandingEvents } from "@/components/landing/Interactions";
@@ -11,7 +12,7 @@ import styles from "./landing.module.css";
 
 const title = "UNIT — рабочая платформа для музыкальной индустрии";
 const description =
-  "Лейбл и артист. Общий результат. Релизы, задачи и согласования в одном месте.";
+  "Рабочая онлайн-платформа для музыкальной индустрии. Эффективное взаимодействие лейблов, артистов и специалистов индустрии.";
 const feedbackUrl = mailtoLink({
   to: "yanetworth@yandex.ru",
   subject: "UNIT — запрос обратной связи",
@@ -61,7 +62,7 @@ export default function LandingPage() {
           </header>
           <div className={styles.statement}>
             <p className={styles.eyebrow}>
-              Рабочая платформа
+              Рабочая онлайн-платформа
               <br />
               для музыкальной индустрии
             </p>
@@ -72,8 +73,8 @@ export default function LandingPage() {
             </h1>
           </div>
           <p className={styles.description}>
-            Релизы, задачи и согласования
-            <br />в одном месте.
+            Эффективное взаимодействие лейблов, артистов
+            <br />и специалистов индустрии.
           </p>
         </section>
         <aside className={styles.access} aria-label="Доступ и связь с UNIT">
@@ -88,8 +89,11 @@ export default function LandingPage() {
             </span>
           </Link>
           <InlineLogin variant="panel" />
+          <Waitlist />
           <section className={styles.feedback} aria-labelledby="feedback-title">
-            <h2 id="feedback-title">Обратная связь</h2>
+            <h2 id="feedback-title" className="sr-only">
+              Обратная связь
+            </h2>
             <a href={feedbackUrl} className={styles.contact}>
               Запросить обратную связь{" "}
               <ArrowRight size={17} aria-hidden="true" />
@@ -99,22 +103,6 @@ export default function LandingPage() {
               yanetworth@yandex.ru
             </a>
           </section>
-          <nav className={styles.roles} aria-label="Регистрация в UNIT">
-            <Link
-              prefetch={false}
-              href="/signup?role=artist"
-              data-landing-event="hero_artist_cta"
-            >
-              Я артист <ArrowUpRight size={13} aria-hidden="true" />
-            </Link>
-            <Link
-              prefetch={false}
-              href="/signup?role=label"
-              data-landing-event="hero_label_cta"
-            >
-              Я представляю лейбл <ArrowUpRight size={13} aria-hidden="true" />
-            </Link>
-          </nav>
         </aside>
       </main>
     </div>

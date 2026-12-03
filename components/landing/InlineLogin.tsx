@@ -12,6 +12,7 @@ export default function InlineLogin({
   variant?: "card" | "panel";
 }) {
   const router = useRouter();
+  const [accountType, setAccountType] = useState<"label" | "artist">("label");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"login" | "reset" | null>(null);
@@ -77,16 +78,33 @@ export default function InlineLogin({
       aria-labelledby="landing-login-title"
       className={
         variant === "panel"
-          ? "w-full bg-[#FAFAF9] p-6 scroll-mt-6"
+          ? "w-full bg-[#FAFAF9] p-5 scroll-mt-6"
           : "w-full max-w-[390px] lg:justify-self-end rounded-[16px] border-[0.5px] border-[#ECEAE5] bg-white p-5 sm:p-7 scroll-mt-6"
       }
     >
       <h2
         id="landing-login-title"
-        className="text-[22px] font-medium tracking-[-0.03em] mb-6"
+        className="text-[22px] font-medium tracking-[-0.03em] mb-4"
       >
         Войти в UNIT
       </h2>
+      <div
+        role="group"
+        aria-label="Тип аккаунта"
+        className="grid grid-cols-2 gap-1 rounded-[12px] bg-[#F0EEEA] p-1 mb-4"
+      >
+        {(["label", "artist"] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            aria-pressed={accountType === type}
+            onClick={() => setAccountType(type)}
+            className={`min-h-11 rounded-full px-[14px] py-[8px] text-[13px] font-medium ${accountType === type ? "bg-[#17161A] text-white" : "text-[#6E6D73] hover:text-[#17161A]"}`}
+          >
+            {type === "label" ? "Лейбл" : "Артист"}
+          </button>
+        ))}
+      </div>
       <form onSubmit={submit} aria-busy={!!busy}>
         <label
           htmlFor="landing-email"
@@ -153,19 +171,17 @@ export default function InlineLogin({
           Войти
         </button>
       </form>
-      {variant !== "panel" && (
-        <div className="border-t-[0.5px] border-[#ECEAE5] mt-6 pt-5 flex flex-wrap gap-2 items-center justify-between text-[12px]">
-          <span className="text-[#6E6D73]">Впервые в UNIT?</span>
-          <Link
-            prefetch={false}
-            href="/signup?role=label"
-            className="inline-flex items-center gap-1 min-h-11 font-medium"
-          >
-            Создать аккаунт
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-      )}
+      <div className="border-t-[0.5px] border-[#ECEAE5] mt-4 pt-3 flex flex-wrap gap-2 items-center justify-between text-[12px]">
+        <span className="text-[#6E6D73]">Впервые в UNIT?</span>
+        <Link
+          prefetch={false}
+          href={`/signup?role=${accountType}`}
+          className="inline-flex items-center gap-1 min-h-11 font-medium"
+        >
+          Создать аккаунт
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+      </div>
     </section>
   );
 }

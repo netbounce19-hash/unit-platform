@@ -180,8 +180,56 @@ try {
     .click();
   await page.getByRole("alert").filter({ hasText: "Введите почту" }).waitFor();
   await page
-    .getByRole("navigation", { name: "Регистрация в UNIT" })
-    .getByRole("link", { name: /Я артист/ })
+    .getByRole("button", { name: "Добавиться в лист ожидания", exact: true })
+    .click();
+  const waitlist = page.locator("#waitlist-form");
+  await waitlist.getByLabel("Ваш Telegram").fill("bad link");
+  await waitlist
+    .getByRole("button", { name: "Записаться", exact: true })
+    .click();
+  await waitlist.getByRole("alert").waitFor();
+  await waitlist.getByLabel("Ваш Telegram").fill("@unit_preview_test");
+  await page.route(
+    "**/api/waitlist",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "STORAGE_UNAVAILABLE" }),
+      }),
+    { times: 1 },
+  );
+  await waitlist
+    .getByRole("button", { name: "Записаться", exact: true })
+    .click();
+  await waitlist
+    .getByRole("alert")
+    .filter({ hasText: "Не удалось записаться" })
+    .waitFor();
+  assert.equal(
+    await page.getByText("Вы в листе ожидания", { exact: true }).count(),
+    0,
+  );
+  await waitlist
+    .getByRole("button", { name: "Записаться", exact: true })
+    .click();
+  await page.getByText("Вы в листе ожидания", { exact: true }).waitFor();
+  const loginPanel = page.locator("#login");
+  await loginPanel.getByRole("button", { name: "Артист", exact: true }).click();
+  assert.equal(
+    await loginPanel
+      .getByRole("button", { name: "Артист", exact: true })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(
+    await loginPanel
+      .getByRole("link", { name: "Создать аккаунт", exact: true })
+      .getAttribute("href"),
+    "/signup?role=artist",
+  );
+  await loginPanel
+    .getByRole("link", { name: "Создать аккаунт", exact: true })
     .click();
   await page
     .getByRole("textbox", { name: "Имя артиста", exact: true })

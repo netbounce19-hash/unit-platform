@@ -164,20 +164,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.roles {
-  border-top: 0.5px solid #d2d0cb;
-  padding: 13px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-}
-.roles a {
-  font-size: 11px;
-  min-height: 36px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
 .landing a:focus-visible,
 .landing button:focus-visible {
   outline: 2px solid #17161a;
