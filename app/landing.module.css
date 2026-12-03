@@ -1,0 +1,65 @@
+.landing {
+  background: #fafaf9;
+  color: #17161a;
+}
+.landing a,
+.landing button {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.landing a:focus-visible,
+.landing button:focus-visible,
+.landing summary:focus-visible {
+  outline: 2px solid #17161a;
+  outline-offset: 4px;
+}
+.section {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 48px 20px;
+  scroll-margin-top: 24px;
+}
+.heading {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.copy {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #6e6d73;
+  margin-top: 24px;
+  max-width: 460px;
+}
+.skip {
+  position: absolute;
+  top: -80px;
+  left: 16px;
+  z-index: 50;
+  background: white;
+  padding: 12px;
+}
+.skip:focus {
+  top: 10px;
+}
+@media (min-width: 640px) {
+  .section {
+    padding: 72px 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.landing) {
+    scroll-behavior: auto;
+  }
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

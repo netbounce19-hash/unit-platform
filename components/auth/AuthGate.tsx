@@ -33,7 +33,7 @@ export default function AuthGate({
     const resolve = (s: Session | null) => {
       if (cancelled) return;
       if (!s) {
-        router.replace("/");
+        router.replace("/login");
         return;
       }
       // Зарегистрировался по приглашению, но письмо подтверждения увело не
