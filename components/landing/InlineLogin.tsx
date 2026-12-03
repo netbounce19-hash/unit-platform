@@ -6,7 +6,11 @@ import { ArrowUpRight, Loader2 } from "lucide-react";
 
 const inputClass =
   "w-full rounded-[12px] border border-[#E5E3DE] bg-[#FAFAF9] px-3 py-[11px] text-[14px] outline-none focus:border-[#17161A] focus-visible:ring-1 focus-visible:ring-[#17161A] placeholder:text-[#6E6D73]";
-export default function InlineLogin() {
+export default function InlineLogin({
+  variant = "card",
+}: {
+  variant?: "card" | "panel";
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,7 +75,11 @@ export default function InlineLogin() {
     <section
       id="login"
       aria-labelledby="landing-login-title"
-      className="w-full max-w-[390px] lg:justify-self-end rounded-[16px] border-[0.5px] border-[#ECEAE5] bg-white p-5 sm:p-7 scroll-mt-6"
+      className={
+        variant === "panel"
+          ? "w-full bg-[#FAFAF9] p-6 scroll-mt-6"
+          : "w-full max-w-[390px] lg:justify-self-end rounded-[16px] border-[0.5px] border-[#ECEAE5] bg-white p-5 sm:p-7 scroll-mt-6"
+      }
     >
       <h2
         id="landing-login-title"
@@ -145,17 +153,19 @@ export default function InlineLogin() {
           Войти
         </button>
       </form>
-      <div className="border-t-[0.5px] border-[#ECEAE5] mt-6 pt-5 flex flex-wrap gap-2 items-center justify-between text-[12px]">
-        <span className="text-[#6E6D73]">Впервые в UNIT?</span>
-        <Link
-          prefetch={false}
-          href="/signup?role=label"
-          className="inline-flex items-center gap-1 min-h-11 font-medium"
-        >
-          Создать аккаунт
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
+      {variant !== "panel" && (
+        <div className="border-t-[0.5px] border-[#ECEAE5] mt-6 pt-5 flex flex-wrap gap-2 items-center justify-between text-[12px]">
+          <span className="text-[#6E6D73]">Впервые в UNIT?</span>
+          <Link
+            prefetch={false}
+            href="/signup?role=label"
+            className="inline-flex items-center gap-1 min-h-11 font-medium"
+          >
+            Создать аккаунт
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
