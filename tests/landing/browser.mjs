@@ -25,7 +25,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(origin);
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match(await page.locator("h1").innerText(), /Лейбл и артист/);
+  assert.match(await page.locator("h1").innerText(), /UNIT Artist/);
   assert.equal(
     await page.locator("meta[name=robots]").getAttribute("content"),
     "index, follow",
@@ -35,14 +35,26 @@ try {
       .origin,
     process.env.UNIT_CANONICAL_ORIGIN || origin,
   );
-  const feedback = await page
-    .getByRole("link", { name: "Запросить обратную связь", exact: true })
-    .getAttribute("href");
+  assert.equal(await page.locator("main img").count(), 0, "no vinyl image");
   assert.equal(
-    decodeURIComponent(new URL(feedback).pathname),
-    "yanetworth@yandex.ru",
+    await page
+      .getByRole("link", { name: "Запросить обратную связь", exact: true })
+      .count(),
+    0,
   );
-  assert.equal(new URL(feedback).protocol, "mailto:");
+  assert.equal(
+    await page
+      .getByRole("link", { name: "Создать аккаунт", exact: true })
+      .count(),
+    1,
+    "only the signup link inside login remains",
+  );
+  assert.equal(
+    await page
+      .locator("main")
+      .evaluate((element) => element.lastElementChild.tagName),
+    "FOOTER",
+  );
   for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.ok(
@@ -53,10 +65,16 @@ try {
     );
   }
   const art = await page
-    .getByRole("region", { name: "Лейбл и артист. Общий результат." })
+    .getByRole("region", { name: "UNIT Artist" })
     .boundingBox();
   const login = await page.locator("#login").boundingBox();
   assert.ok(login.x >= art.x + art.width - 1, "desktop login right of artwork");
+  const footerBox = await page.locator("footer").boundingBox();
+  assert.ok(
+    footerBox.y >= art.y + art.height - 1,
+    "waitlist below the entire first row",
+  );
+  assert.ok(footerBox.y >= login.y + login.height - 1, "waitlist below login");
   const surface = await page
     .locator('section[aria-labelledby="unit-title"]')
     .boundingBox();
@@ -267,7 +285,7 @@ try {
   );
   await touchContext.close();
   console.log(
-    "PASS minimal landing, texture, mailto recipient, seven widths, login placement, reset validation, role signup, dedicated login, metadata and no external marketing requests",
+    "PASS UNIT Artist landing, image/feedback removal, bottom waitlist, seven widths, login placement, reset validation, role signup, dedicated login, metadata and no external marketing requests",
   );
 } finally {
   await browser.close();

@@ -1,6 +1,6 @@
 # UNIT landing preview
 
-The active homepage is a minimal, responsive split composition inspired by the supplied constructivist reference. A light, schematic vinyl artwork sits on the left with the positioning and slogan. The right contains registration, inline login, and feedback. There are no feature grids, artificial statistics or product screenshots on the homepage.
+The active homepage is a minimal UNIT Artist composition. The left contains the name, online-platform positioning and collaboration description over the interactive grid. The right contains login, account-type selection and role-aware registration. A highlighted dark waitlist footer spans the bottom of the complete composition on desktop and follows login on mobile. There are no images, orange signup banner, feedback section, feature lists or artificial statistics.
 
 ## Preview and authentication
 
@@ -10,17 +10,15 @@ Set the existing public Supabase URL/key and NEXT_PUBLIC_SITE_URL for an approve
 
 The inline form and /login share lib/supabase/login-actions.ts. Supabase login/reset code is imported after an explicit submit/reset action. Cabinet destinations use accountHome membership logic. The dedicated page retains session restoration and pending-invite routing. Old Site URL auth fragments forward from / to the existing login/recovery routes. Role signup links are onboarding preferences only.
 
-## Feedback and artwork
+## Visual interaction
 
-The user-confirmed feedback recipient is yanetworth@yandex.ru. The feedback link opens a mailto draft in the visitor's email application. It does not claim delivery, collect contact data into a new database or use a mailing service.
-
-The texture is generated for UNIT and stored in public/landing/unit-vinyl-light.webp. It combines sparse record outlines, light paper texture and constructivist geometry. Text uses dark ink. The supplied InteractiveGrid component is integrated in components/ui/interactive-grid.tsx. Its 52px cells highlight under the pointer and fade out over 1 second. Events are coalesced with requestAnimationFrame, resize and both row/column bounds are handled, and listeners/observers are cleaned up. The effect is disabled for touch and reduced-motion preferences. The artwork itself is static. A small heading entry lasts 600ms while remaining readable from the first paint. The login panel stays stable. There is no continuous animation. Reduced motion also disables the heading entry. Text, grid lines and the actual interface are rendered in code.
+The supplied InteractiveGrid in components/ui/interactive-grid.tsx uses 52px cells that highlight under the pointer and fade over 1 second. Events are coalesced with requestAnimationFrame. Resize, bounds and cleanup are handled. Touch/reduced-motion preferences disable the grid. A small heading entry lasts 600ms and stays readable from its first paint. The login panel is stable. There is no continuous animation.
 
 ## Verification
 
 Run npx tsc --noEmit, npm run lint and npm run build -- --webpack. The historic repository-wide lint baseline is 36 errors / 34 warnings. Default Turbopack previously failed filesystem-root validation for symlinked worktree dependencies.
 
-Tests in tests/landing/browser.mjs run against a local production build using Playwright and installed Chrome. Supported overrides are UNIT_PLAYWRIGHT_MODULE, UNIT_CHROME_PATH, UNIT_LANDING_URL, UNIT_CANONICAL_ORIGIN and UNIT_LANDING_OUTPUT. Tests verify metadata, the feedback recipient, seven widths (320–1440), login placement, password-reset validation, role signup and absence of external marketing requests. Screenshots default to /private/tmp/unit-landing-artifacts.
+Tests in tests/landing/browser.mjs run against a local production build using Playwright and installed Chrome. Supported overrides are UNIT_PLAYWRIGHT_MODULE, UNIT_CHROME_PATH, UNIT_LANDING_URL, UNIT_CANONICAL_ORIGIN and UNIT_LANDING_OUTPUT. Tests verify metadata, image/feedback removal, bottom waitlist position, seven widths (320–1440), login placement, password-reset validation, role signup and absence of external marketing requests. Screenshots default to /private/tmp/unit-landing-artifacts.
 
 Mailbox confirmation, delivery of reset emails and fresh invitation acceptance need a controlled mailbox. No auth settings are modified. No production deployment is performed by this branch.
 

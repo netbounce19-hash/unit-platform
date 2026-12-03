@@ -40,10 +40,7 @@ export default function Waitlist() {
     }
   };
   return (
-    <section
-      className="border-t-[0.5px] border-[#D2D0CB] p-6"
-      aria-labelledby="waitlist-title"
-    >
+    <section className="p-5 sm:px-8 sm:py-7" aria-labelledby="waitlist-title">
       {saved ? (
         <div role="status">
           <h2
@@ -52,7 +49,7 @@ export default function Waitlist() {
           >
             Вы в листе ожидания
           </h2>
-          <p className="text-[12px] text-[#6E6D73] mt-2">
+          <p className="text-[12px] text-[#D2D0CB] mt-2">
             Сообщим о запуске в Telegram.
           </p>
         </div>
@@ -64,7 +61,7 @@ export default function Waitlist() {
             aria-expanded={open}
             aria-controls="waitlist-form"
             onClick={() => setOpen(!open)}
-            className="min-h-11 w-full flex justify-between items-center gap-3 text-left text-[14px] font-medium rounded-[12px]"
+            className="min-h-11 w-full flex justify-between items-center gap-4 text-left text-[18px] sm:text-[24px] font-medium tracking-[-0.025em] rounded-[12px]"
           >
             Добавиться в лист ожидания
             <ArrowRight size={17} aria-hidden="true" className="shrink-0" />
@@ -74,7 +71,7 @@ export default function Waitlist() {
             hidden={!open}
             onSubmit={submit}
             aria-busy={busy}
-            className="mt-4"
+            className="mt-5 max-w-[480px]"
           >
             <label
               htmlFor="waitlist-telegram"
@@ -97,7 +94,7 @@ export default function Waitlist() {
               aria-invalid={!!error}
               aria-describedby={error ? "waitlist-error" : "waitlist-purpose"}
               placeholder="@username"
-              className="w-full rounded-[12px] border border-[#E5E3DE] bg-white px-3 py-[11px] text-[14px] outline-none focus:border-[#17161A]"
+              className="w-full rounded-[12px] border border-[#E5E3DE] bg-white text-[#17161A] px-3 py-[11px] text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#17161A]"
             />
             <div hidden aria-hidden="true">
               <label htmlFor="waitlist-website">Website</label>
@@ -110,7 +107,7 @@ export default function Waitlist() {
             </div>
             <p
               id="waitlist-purpose"
-              className="text-[11px] text-[#6E6D73] mt-2"
+              className="text-[11px] text-[#D2D0CB] mt-2"
             >
               Только для сообщения о запуске UNIT.
             </p>
@@ -122,7 +119,7 @@ export default function Waitlist() {
             <button
               type="submit"
               disabled={busy || !telegram.trim()}
-              className="mt-4 w-full min-h-11 flex justify-center items-center gap-2 rounded-full bg-[#17161A] text-white text-[13px] font-medium px-[14px] py-[8px] disabled:opacity-40"
+              className="mt-4 w-full min-h-11 flex justify-center items-center gap-2 rounded-full bg-white text-[#17161A] text-[13px] font-medium px-[14px] py-[8px] disabled:opacity-40"
             >
               {busy && (
                 <Loader2
