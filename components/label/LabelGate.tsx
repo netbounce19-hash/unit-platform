@@ -39,7 +39,7 @@ export default function LabelGate({ children }: { children: (ctx: LabelContext) 
       if (cancelled) return;
 
       if (!s) {
-        router.replace("/");
+        router.replace("/login");
         return;
       }
 
@@ -120,7 +120,7 @@ export default function LabelGate({ children }: { children: (ctx: LabelContext) 
             <button
               onClick={() => {
                 getSupabase().auth.signOut();
-                router.replace("/");
+                router.replace("/login");
               }}
               className="flex-1 border border-[#E5E3DE] text-[#6E6D73] font-medium text-[14px] px-[18px] py-[10px] rounded-full hover:border-[#D2D0CB] transition"
             >
