@@ -9,7 +9,10 @@ import { Loader2, UserPlus, ArrowLeft } from "lucide-react";
 import { ArtistIcon, LabelIcon } from "@/components/ui/icons";
 import { getSupabase } from "@/lib/supabase/client";
 import { accountHome } from "@/lib/supabase/account-home";
-import { siteUrl } from "@/lib/siteUrl";
+import {
+  signInAccount,
+  requestPasswordReset,
+} from "@/lib/supabase/login-actions";
 
 type Role = "artist" | "label";
 
@@ -97,10 +100,7 @@ export default function LoginClient() {
     setError(null);
     setNotice(null);
     try {
-      const sb = getSupabase();
-      const { data, error: authErr } = await sb.auth.signInWithPassword(creds);
-      if (authErr) throw authErr;
-      if (data.user) router.replace(await accountHome(data.user));
+      router.replace(await signInAccount(creds));
     } catch (e) {
       const message = e instanceof Error ? e.message : "Не удалось войти";
       setError(
@@ -127,14 +127,16 @@ export default function LoginClient() {
       return;
     }
     setError(null);
-    const { error: resetErr } = await getSupabase().auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        redirectTo: siteUrl("/reset-password"),
-      },
-    );
-    if (resetErr) setError(resetErr.message);
-    else setNotice(`Ссылка для сброса пароля отправлена на ${email.trim()}`);
+    try {
+      await requestPasswordReset(email.trim());
+      setNotice(`Ссылка для сброса пароля отправлена на ${email.trim()}`);
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Не удалось отправить письмо",
+      );
+    }
   };
 
   const dev = role ? DEV_ACCOUNTS[role] : undefined;

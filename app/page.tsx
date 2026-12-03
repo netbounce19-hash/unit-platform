@@ -22,6 +22,7 @@ import {
   LandingEvents,
 } from "@/components/landing/Interactions";
 import AuthReturn from "@/components/landing/AuthReturn";
+import InlineLogin from "@/components/landing/InlineLogin";
 import { features, faq, steps } from "@/lib/landing/content";
 import styles from "./landing.module.css";
 
@@ -98,39 +99,39 @@ export default function LandingPage() {
       <main id="main">
         <section className="max-w-[1240px] mx-auto px-5 sm:px-8 pt-12 sm:pt-20 pb-12">
           <p className="text-[10px] sm:text-[12px] tracking-[0.14em] font-medium mb-6">
-            Рабочая среда лейбла и артиста
+            Рабочая платформа для музыкальной индустрии
           </p>
-          <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-16 items-end mb-12 sm:mb-16">
-            <h1 className="text-[clamp(38px,5.7vw,76px)] leading-[0.99] tracking-[-0.065em] font-medium max-w-[740px]">
-              Лейбл и артист.
-              <br />
-              Общий план.
-              <br />
-              <span className="text-[#E23A34]">Общий результат.</span>
-            </h1>
-            <div className="max-w-[390px] lg:pb-2">
-              <p className="text-[16px] sm:text-[18px] leading-[1.65] text-[#6E6D73]">
-                В UNIT лейбл и артист видят общий план, сроки и решения.
-                Согласовывайте релизы, двигайтесь по задачам и понимайте, что
-                каждый делает для общего результата.
-              </p>
-              <div className="flex flex-wrap gap-3 mt-7">
-                <a
-                  href="/signup?role=label"
-                  data-landing-event="hero_label_cta"
-                  className={primary}
-                >
-                  Подключить лейбл <ArrowUpRight size={16} />
-                </a>
-                <a
-                  href="/signup?role=artist"
-                  data-landing-event="hero_artist_cta"
-                  className={secondary}
-                >
-                  Я артист
-                </a>
+          <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)] gap-8 lg:gap-12 items-center mb-12 sm:mb-16">
+            <div>
+              <h1 className="text-[clamp(38px,5.7vw,76px)] leading-[0.99] tracking-[-0.065em] font-medium max-w-[740px]">
+                Лейбл и артист.
+                <br />
+                <span className="text-[#E23A34]">Общий результат.</span>
+              </h1>
+              <div className="max-w-[390px] mt-6 lg:pb-2">
+                <p className="text-[16px] sm:text-[18px] leading-[1.65] text-[#6E6D73]">
+                  Релизы, задачи и согласования в одном месте. Понятно лейблу и
+                  артисту.
+                </p>
+                <div className="flex flex-wrap gap-3 mt-7">
+                  <a
+                    href="/signup?role=label"
+                    data-landing-event="hero_label_cta"
+                    className={primary}
+                  >
+                    Подключить лейбл <ArrowUpRight size={16} />
+                  </a>
+                  <a
+                    href="/signup?role=artist"
+                    data-landing-event="hero_artist_cta"
+                    className={secondary}
+                  >
+                    Я артист
+                  </a>
+                </div>
               </div>
             </div>
+            <InlineLogin />
           </div>
           <h2 className="sr-only">Два кабинета — один план релиза</h2>
           <CollaborationPreview />

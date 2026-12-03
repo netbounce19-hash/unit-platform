@@ -35,3 +35,7 @@ The landing illustrates the mobile cabinet design using two isolated, read-only 
 Source is tests/landing/mobile-previews.html. Reproduce captures with tests/landing/capture-mobile-previews.mjs and UNIT_PLAYWRIGHT_MODULE / UNIT_SHARP_MODULE pointing to available installations. The script uses local fonts and never calls Supabase. Each screen is 390 by 740 CSS pixels captured at double density. The landing renders the two mobile assets in the hero, with horizontal scrolling on small screens, and individually in product tabs. The earlier live screenshots have been removed.
 
 Positioning emphasizes efficient, transparent collaboration between labels and artists towards shared results. Label signup remains the primary CTA, and artist signup remains directly available.
+
+## Inline login
+
+The hero includes a compact email/password form, on the right at desktop widths and after the heading and description on mobile. Supabase login/reset code is imported only after an explicit submit/reset action. Both this form and /login use lib/supabase/login-actions.ts, which resolves cabinet destinations through the existing accountHome function. The dedicated login page keeps its session-restoration and invitation behavior. The form never treats a role preference as an authorization grant.

@@ -47,6 +47,12 @@ try {
       `overflow at ${width}`,
     );
   }
+  const headingBox = await page.locator("h1").boundingBox();
+  const loginBox = await page.locator("#login").boundingBox();
+  assert.ok(
+    loginBox.x >= headingBox.x + headingBox.width,
+    "desktop login is right of the heading",
+  );
   await page.screenshot({ path: `${output}/desktop.png`, fullPage: true });
   assert.equal(
     await page
@@ -118,6 +124,12 @@ try {
     "false",
   );
   await page.goto(origin);
+  const mobileHeading = await page.locator("h1").boundingBox();
+  const mobileLogin = await page.locator("#login").boundingBox();
+  assert.ok(
+    mobileLogin.y > mobileHeading.y + mobileHeading.height,
+    "mobile login is below the heading",
+  );
   await page.screenshot({ path: `${output}/mobile.png`, fullPage: true });
   for (const href of await page
     .locator('a[href^="#"]')
