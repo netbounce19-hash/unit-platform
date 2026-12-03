@@ -38,7 +38,10 @@ try {
   const feedback = await page
     .getByRole("link", { name: "Запросить обратную связь", exact: true })
     .getAttribute("href");
-  assert.equal(decodeURIComponent(new URL(feedback).pathname), "yanetworth@yandex.ru");
+  assert.equal(
+    decodeURIComponent(new URL(feedback).pathname),
+    "yanetworth@yandex.ru",
+  );
   assert.equal(new URL(feedback).protocol, "mailto:");
   for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -54,7 +57,101 @@ try {
     .boundingBox();
   const login = await page.locator("#login").boundingBox();
   assert.ok(login.x >= art.x + art.width - 1, "desktop login right of artwork");
-  await page.screenshot({ path: `${output}/desktop.png`, fullPage: true });
+  const surface = await page
+    .locator('section[aria-labelledby="unit-title"]')
+    .boundingBox();
+  const grid = page.locator('[data-slot="interactive-grid"]');
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-slot="interactive-grid"] rect').length >
+      0,
+  );
+  assert.equal(
+    await grid.evaluate((element) => getComputedStyle(element).pointerEvents),
+    "none",
+  );
+  await page.mouse.move(
+    surface.x + surface.width * 0.55,
+    surface.y + surface.height * 0.65,
+  );
+  await page.waitForFunction(() =>
+    document.querySelector(
+      '[data-slot="interactive-grid"] rect[data-active="true"]',
+    ),
+  );
+  const first = grid.locator('rect[data-active="true"]');
+  const firstX = await first.getAttribute("x");
+  const firstY = await first.getAttribute("y");
+  assert.equal(
+    await first.evaluate((element) => getComputedStyle(element).fillOpacity),
+    "0.15",
+  );
+  await page.mouse.move(
+    surface.x + surface.width * 0.8,
+    surface.y + surface.height * 0.7,
+  );
+  await page.waitForFunction(
+    ({ x, y }) => {
+      const active = document.querySelector(
+        '[data-slot="interactive-grid"] rect[data-active="true"]',
+      );
+      return (
+        active &&
+        (active.getAttribute("x") !== x || active.getAttribute("y") !== y)
+      );
+    },
+    { x: firstX, y: firstY },
+  );
+  const previous = grid.locator(`rect[x="${firstX}"][y="${firstY}"]`);
+  assert.equal(
+    await previous.evaluate(
+      (element) => getComputedStyle(element).transitionDuration,
+    ),
+    "1s",
+  );
+  await page.waitForFunction(
+    ({ x, y }) =>
+      Number(
+        getComputedStyle(
+          document.querySelector(
+            `[data-slot="interactive-grid"] rect[x="${x}"][y="${y}"]`,
+          ),
+        ).fillOpacity,
+      ) === 0,
+    { x: firstX, y: firstY },
+  );
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(
+    () =>
+      !document.querySelector(
+        '[data-slot="interactive-grid"] rect[data-active="true"]',
+      ),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-slot="interactive-grid"] rect')
+        .length === 0,
+  );
+  assert.equal(
+    await page
+      .locator("#unit-title")
+      .evaluate(
+        (element) => getComputedStyle(element.parentElement).animationName,
+      ),
+    "none",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector("#unit-title").parentElement)
+        .opacity === "1" &&
+      getComputedStyle(document.querySelector("aside")).opacity === "1",
+  );
+  await page.screenshot({
+    path: `${output}/desktop.png`,
+    fullPage: true,
+  });
   await page.setViewportSize({ width: 375, height: 812 });
   const heading = await page.locator("h1").boundingBox();
   const mobileLogin = await page.locator("#login").boundingBox();
@@ -62,11 +159,20 @@ try {
     mobileLogin.y > heading.y + heading.height,
     "mobile login below artwork",
   );
-  await page.screenshot({ path: `${output}/mobile.png`, fullPage: true });
+  await page.screenshot({
+    path: `${output}/mobile.png`,
+    fullPage: true,
+  });
   assert.deepEqual(
     external,
     [],
     "no external marketing requests before interaction",
+  );
+  await page.getByRole("link", { name: "Войти", exact: true }).click();
+  assert.equal(
+    new URL(page.url()).hash,
+    "#login",
+    "artwork overlay keeps the login link clickable",
   );
   await page
     .locator("#login")
@@ -94,6 +200,24 @@ try {
     /noindex/,
   );
   assert.deepEqual(errors, []);
+  const touchContext = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const touchPage = await touchContext.newPage();
+  await touchPage.goto(origin);
+  assert.equal(
+    await touchPage.evaluate(() => matchMedia("(pointer: fine)").matches),
+    false,
+  );
+  await touchPage.mouse.move(150, 200);
+  assert.equal(
+    await touchPage.locator('[data-slot="interactive-grid"] rect').count(),
+    0,
+    "no decorative grid on touch",
+  );
+  await touchContext.close();
   console.log(
     "PASS minimal landing, texture, mailto recipient, seven widths, login placement, reset validation, role signup, dedicated login, metadata and no external marketing requests",
   );

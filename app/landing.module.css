@@ -12,7 +12,7 @@
   margin: auto;
   display: grid;
   border: 1px solid #17161a;
-  background: #101010;
+  background: #f4f2ed;
 }
 .art {
   min-height: 480px;
@@ -20,50 +20,34 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  color: #fafaf9;
+  color: #17161a;
   overflow: hidden;
 }
-.texture {
-  object-fit: cover;
-  object-position: 50% 60%;
-  z-index: -3;
-}
-.art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2),
-    transparent 65%,
-    rgba(0, 0, 0, 0.75)
-  );
-}
-.grid {
+.textureWrap {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 30%,
-      rgba(255, 255, 255, 0.09) 30%,
-      rgba(255, 255, 255, 0.09) calc(30% + 0.5px),
-      transparent calc(30% + 0.5px)
-    ),
-    linear-gradient(
-      135deg,
-      transparent 49.94%,
-      rgba(255, 255, 255, 0.07) 50%,
-      transparent 50.06%
-    );
+}
+.interactiveGrid {
+  z-index: 0;
+  color: rgb(23 22 26 / 60%);
+  mask-image: radial-gradient(ellipse at 55% 65%, #000, transparent 85%);
+}
+.brandRow,
+.statement,
+.description {
+  position: relative;
+  z-index: 1;
+}
+.texture {
+  object-fit: cover;
+  object-position: 50% 35%;
 }
 .brandRow {
   height: 76px;
   padding: 0 32px;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 0.5px solid rgba(23, 22, 26, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -73,7 +57,7 @@
   font-size: 26px;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: white;
+  color: #17161a;
   text-decoration: none;
 }
 .logo span {
@@ -81,7 +65,7 @@
 }
 .jump {
   font-size: 12px;
-  color: #fafaf9;
+  color: #17161a;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -93,7 +77,7 @@
 .eyebrow {
   font-size: 12px;
   line-height: 1.55;
-  color: #d5d3cf;
+  color: #6e6d73;
   margin: 0 0 28px;
 }
 .statement h1 {
@@ -108,7 +92,7 @@
   padding-top: 60px;
   font-size: 14px;
   line-height: 1.6;
-  color: #f0eeea;
+  color: #4d4b50;
 }
 .access {
   background: #fafaf9;
@@ -200,7 +184,7 @@
   outline-offset: 4px;
 }
 .art a:focus-visible {
-  outline-color: white;
+  outline-color: #17161a;
 }
 .skip {
   position: absolute;
@@ -271,5 +255,31 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.94;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.statement {
+  animation: reveal 600ms ease-out both;
+}
+.startIcon svg {
+  transition: transform 180ms ease-out;
+}
+.start:hover .startIcon svg,
+.start:focus-visible .startIcon svg {
+  transform: translate(2px, -2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .textureWrap {
+    transform: none;
   }
 }

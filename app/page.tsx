@@ -1,10 +1,11 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { siteOrigin, mailtoLink } from "@/lib/siteUrl";
 import AuthReturn from "@/components/landing/AuthReturn";
 import InlineLogin from "@/components/landing/InlineLogin";
+import { InteractiveGrid } from "@/components/ui/interactive-grid";
+import Artwork from "@/components/landing/Artwork";
 import { LandingEvents } from "@/components/landing/Interactions";
 import styles from "./landing.module.css";
 
@@ -43,15 +44,8 @@ export default function LandingPage() {
       </a>
       <main className={styles.frame}>
         <section className={styles.art} aria-labelledby="unit-title">
-          <Image
-            src="/landing/unit-texture.webp"
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 1440px) 825px, (min-width: 1024px) 65vw, 100vw"
-            className={styles.texture}
-          />
-          <div className={styles.grid} aria-hidden="true" />
+          <Artwork />
+          <InteractiveGrid cellSize={52} className={styles.interactiveGrid} />
           <header className={styles.brandRow}>
             <Link
               prefetch={false}

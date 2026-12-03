@@ -1,6 +1,6 @@
 # UNIT landing preview
 
-The active homepage is a minimal, responsive split composition inspired by the supplied black-and-white constructivist reference. Generated graphite/vinyl texture sits on the left with the positioning and slogan. The right contains registration, inline login, and feedback. There are no feature grids, artificial statistics or product screenshots on the homepage.
+The active homepage is a minimal, responsive split composition inspired by the supplied constructivist reference. A light, schematic vinyl artwork sits on the left with the positioning and slogan. The right contains registration, inline login, and feedback. There are no feature grids, artificial statistics or product screenshots on the homepage.
 
 ## Preview and authentication
 
@@ -14,7 +14,7 @@ The inline form and /login share lib/supabase/login-actions.ts. Supabase login/r
 
 The user-confirmed feedback recipient is yanetworth@yandex.ru. The feedback link opens a mailto draft in the visitor's email application. It does not claim delivery, collect contact data into a new database or use a mailing service.
 
-The texture is generated for UNIT and stored in public/landing/unit-texture.webp. It combines dark vinyl grooves, tactile paper and constructivist geometry. Text, grid lines and the actual interface are rendered in code.
+The texture is generated for UNIT and stored in public/landing/unit-vinyl-light.webp. It combines sparse record outlines, light paper texture and constructivist geometry. Text uses dark ink. The supplied InteractiveGrid component is integrated in components/ui/interactive-grid.tsx. Its 52px cells highlight under the pointer and fade out over 1 second. Events are coalesced with requestAnimationFrame, resize and both row/column bounds are handled, and listeners/observers are cleaned up. The effect is disabled for touch and reduced-motion preferences. The artwork itself is static. A small heading entry lasts 600ms while remaining readable from the first paint. The login panel stays stable. There is no continuous animation. Reduced motion also disables the heading entry. Text, grid lines and the actual interface are rendered in code.
 
 ## Verification
 
