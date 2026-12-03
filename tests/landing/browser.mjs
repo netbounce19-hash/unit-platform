@@ -27,6 +27,26 @@ try {
   assert.equal(await page.locator("h1").count(), 1);
   assert.match(await page.locator("h1").innerText(), /UNIT Artist/);
   assert.equal(
+    await page.locator("h1 > *").count(),
+    0,
+    "uniform heading typography",
+  );
+  const logoDot = page
+    .getByRole("link", { name: "UNIT Artist — главная", exact: true })
+    .locator("span");
+  assert.equal(await logoDot.innerText(), ".");
+  assert.equal(
+    await logoDot.evaluate((element) => getComputedStyle(element).color),
+    "rgb(226, 58, 52)",
+  );
+  assert.equal(
+    await page
+      .getByRole("button", { name: "Добавиться в лист ожидания", exact: true })
+      .getAttribute("aria-expanded"),
+    "true",
+  );
+  assert.equal(await page.getByLabel("Ваш Telegram").isVisible(), true);
+  assert.equal(
     await page.locator("meta[name=robots]").getAttribute("content"),
     "index, follow",
   );
@@ -57,6 +77,25 @@ try {
   );
   for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    const sizes = await page.locator("h1").evaluate((element) => ({
+      heading: parseFloat(getComputedStyle(element).fontSize),
+      subtitle: parseFloat(
+        getComputedStyle(element.nextElementSibling).fontSize,
+      ),
+    }));
+    const priorHeading =
+      width <= 639
+        ? Math.min(60, Math.max(42, width * 0.11))
+        : Math.min(96, Math.max(54, width * 0.068));
+    const priorSubtitle = Math.min(25, Math.max(18, width * 0.018));
+    assert.ok(
+      Math.abs(sizes.heading - priorHeading * 0.8) < 0.02,
+      `heading reduced 20% at ${width}`,
+    );
+    assert.ok(
+      Math.abs(sizes.subtitle - priorSubtitle * 0.8) < 0.02,
+      `subtitle reduced 20% at ${width}`,
+    );
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -98,6 +137,8 @@ try {
     ),
   );
   const first = grid.locator('rect[data-active="true"]');
+  assert.equal(Number(await first.getAttribute("width")), 41.6);
+  assert.equal(Number(await first.getAttribute("height")), 41.6);
   const firstX = await first.getAttribute("x");
   const firstY = await first.getAttribute("y");
   assert.equal(
@@ -197,9 +238,6 @@ try {
     .getByRole("button", { name: "Забыли пароль?", exact: true })
     .click();
   await page.getByRole("alert").filter({ hasText: "Введите почту" }).waitFor();
-  await page
-    .getByRole("button", { name: "Добавиться в лист ожидания", exact: true })
-    .click();
   const waitlist = page.locator("#waitlist-form");
   await waitlist.getByLabel("Ваш Telegram").fill("bad link");
   await waitlist

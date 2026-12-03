@@ -12,7 +12,7 @@ The inline form and /login share lib/supabase/login-actions.ts. Supabase login/r
 
 ## Visual interaction
 
-The supplied InteractiveGrid in components/ui/interactive-grid.tsx uses 52px cells that highlight under the pointer and fade over 1 second. Events are coalesced with requestAnimationFrame. Resize, bounds and cleanup are handled. Touch/reduced-motion preferences disable the grid. A small heading entry lasts 600ms and stays readable from its first paint. The login panel is stable. There is no continuous animation.
+The supplied InteractiveGrid in components/ui/interactive-grid.tsx uses 41.6px cells that highlight under the pointer and fade over 1 second. Events are coalesced with requestAnimationFrame. Resize, bounds and cleanup are handled. Touch/reduced-motion preferences disable the grid. A small heading entry lasts 600ms and stays readable from its first paint. The login panel is stable. There is no continuous animation.
 
 ## Verification
 
@@ -26,7 +26,7 @@ Mailbox confirmation, delivery of reset emails and fresh invitation acceptance n
 
 The landing includes account-type selection and role-aware registration inside the login panel. Account type is a UI preference; existing membership determines the destination after authentication.
 
-The Telegram waitlist posts to /api/waitlist and saves only a normalized public username and timestamp on the application's own server. No Supabase migration, credentials or external data service is required. Set UNIT_WAITLIST_DIR to an absolute private directory on a persistent writable filesystem, outside public/. The local preview uses /private/tmp/unit-waitlist-preview. Without a configured writable directory the API returns 503 and the UI shows an error.
+The Telegram waitlist is expanded by default so its username field is immediately visible. It posts to /api/waitlist and saves only a normalized public username and timestamp on the application's own server. No Supabase migration, credentials or external data service is required. Set UNIT_WAITLIST_DIR to an absolute private directory on a persistent writable filesystem, outside public/. The local preview uses /private/tmp/unit-waitlist-preview. Without a configured writable directory the API returns 503 and the UI shows an error.
 
 Before deploying on Beget, mount a persistent host directory or named Docker volume at /var/lib/unit/waitlist, set UNIT_WAITLIST_DIR=/var/lib/unit/waitlist, and ensure the application's runtime user can write it. Container replacement must reuse this volume. Back up this directory with the other application data. Entries are private 0600 JSON files named by a hash of the normalized handle. There is no public listing endpoint. Authorized operators can review the files on the server. No automatic Telegram messages are sent.
 

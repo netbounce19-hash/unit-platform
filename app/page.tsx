@@ -40,7 +40,7 @@ export default function LandingPage() {
       </a>
       <main className={styles.frame}>
         <section className={styles.art} aria-labelledby="unit-title">
-          <InteractiveGrid cellSize={52} className={styles.interactiveGrid} />
+          <InteractiveGrid cellSize={41.6} className={styles.interactiveGrid} />
           <header className={styles.brandRow}>
             <Link
               prefetch={false}
@@ -49,15 +49,16 @@ export default function LandingPage() {
               className={styles.logo}
             >
               UNIT
+              <span className={styles.logoDot} aria-hidden="true">
+                .
+              </span>
             </Link>
             <a href="#login" className={styles.jump}>
               Войти <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </header>
           <div className={styles.statement}>
-            <h1 id="unit-title">
-              <span>UNIT</span> Artist
-            </h1>
+            <h1 id="unit-title">UNIT Artist</h1>
             <p className={styles.positioning}>
               Рабочая онлайн-платформа
               <br />

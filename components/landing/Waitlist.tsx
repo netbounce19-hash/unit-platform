@@ -4,7 +4,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { normalizeTelegram } from "@/lib/waitlist/telegram";
 
 export default function Waitlist() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [telegram, setTelegram] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);

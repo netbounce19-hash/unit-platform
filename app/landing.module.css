@@ -50,6 +50,9 @@
   color: #17161a;
   text-decoration: none;
 }
+.logoDot {
+  color: #e23a34;
+}
 .jump {
   font-size: 12px;
   color: #17161a;
@@ -63,17 +66,14 @@
   animation: reveal 600ms ease-out both;
 }
 .statement h1 {
-  font-size: clamp(54px, 6.8vw, 96px);
+  font-size: clamp(43.2px, 5.44vw, 76.8px);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.065em;
   margin: 0;
 }
-.statement h1 span {
-  font-weight: 600;
-}
 .positioning {
-  font-size: clamp(18px, 1.8vw, 25px);
+  font-size: clamp(14.4px, 1.44vw, 20px);
   line-height: 1.45;
   letter-spacing: -0.025em;
   margin: 24px 0 0;
@@ -155,7 +155,7 @@
     padding: 38px 22px 24px;
   }
   .statement h1 {
-    font-size: clamp(42px, 11vw, 60px);
+    font-size: clamp(33.6px, 8.8vw, 48px);
   }
   .description {
     margin: auto 22px 26px;
