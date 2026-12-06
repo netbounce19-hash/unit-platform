@@ -1,4 +1,5 @@
 "use client";
+import styles from "@/app/landing.module.css";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -78,7 +79,7 @@ export default function InlineLogin({
       aria-labelledby="landing-login-title"
       className={
         variant === "panel"
-          ? "w-full bg-[#FAFAF9] p-5 scroll-mt-6"
+          ? styles.loginPanel
           : "w-full max-w-[390px] lg:justify-self-end rounded-[16px] border-[0.5px] border-[#ECEAE5] bg-white p-5 sm:p-7 scroll-mt-6"
       }
     >
@@ -88,6 +89,7 @@ export default function InlineLogin({
       >
         Войти в UNIT
       </h2>
+      {variant === "panel" && <p className={styles.roleLabel}>ТИП АККАУНТА</p>}
       <div
         role="group"
         aria-label="Тип аккаунта"
@@ -141,6 +143,7 @@ export default function InlineLogin({
           name="password"
           type="password"
           autoComplete="current-password"
+          placeholder="••••••••"
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}

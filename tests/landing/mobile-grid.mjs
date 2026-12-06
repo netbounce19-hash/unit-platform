@@ -102,12 +102,9 @@ try {
     "native touch scrolling remains enabled",
   );
   await page.evaluate(() => scrollTo(0, 0));
-  await page.getByRole("link", { name: "Войти", exact: true }).tap();
-  assert.equal(
-    new URL(page.url()).hash,
-    "#login",
-    "grid does not intercept links",
-  );
+  await page.getByRole("button", { name: "Меню" }).tap();
+  await page.getByRole("dialog").waitFor();
+  await page.getByRole("button", { name: "Закрыть ×" }).tap();
   await page.getByLabel("Почта", { exact: true }).tap();
   assert.equal(
     await page

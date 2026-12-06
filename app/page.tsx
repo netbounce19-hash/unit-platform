@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import localFont from "next/font/local";
+import HeaderNavigation from "@/components/landing/HeaderNavigation";
 import { siteOrigin } from "@/lib/siteUrl";
 import AuthReturn from "@/components/landing/AuthReturn";
 import InlineLogin from "@/components/landing/InlineLogin";
@@ -8,6 +9,9 @@ import Waitlist from "@/components/landing/Waitlist";
 import { InteractiveGrid } from "@/components/ui/interactive-grid";
 import { LandingEvents } from "@/components/landing/Interactions";
 import styles from "./landing.module.css";
+
+const archivo = localFont({ src: "../public/fonts/ArchivoNarrow.ttf", variable: "--font-archivo", display: "swap", weight: "400 700" });
+const familjen = localFont({ src: "../public/fonts/FamiljenGrotesk.ttf", variable: "--font-familjen", display: "swap", weight: "400 700" });
 
 const title =
   "UNIT Artist — рабочая онлайн-платформа для музыкальной индустрии";
@@ -32,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className={styles.landing}>
+    <div className={`${styles.landing} ${archivo.variable} ${familjen.variable}`}>
       <AuthReturn />
       <LandingEvents />
       <a className={styles.skip} href="#login">
@@ -53,12 +57,10 @@ export default function LandingPage() {
                 .
               </span>
             </Link>
-            <a href="#login" className={styles.jump}>
-              Войти <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            <HeaderNavigation />
           </header>
           <div className={styles.statement}>
-            <h1 id="unit-title">UNIT Artist</h1>
+            <h1 id="unit-title">UNIT ARTIST</h1>
             <p className={styles.positioning}>
               Рабочая онлайн-платформа
               <br />

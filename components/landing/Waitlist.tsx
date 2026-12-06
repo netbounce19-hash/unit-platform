@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, Loader2 } from "lucide-react";
+import styles from "@/app/landing.module.css";
+import { Loader2 } from "lucide-react";
 import { normalizeTelegram } from "@/lib/waitlist/telegram";
 
 export default function Waitlist() {
-  const [open, setOpen] = useState(true);
   const [telegram, setTelegram] = useState("");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -40,99 +40,29 @@ export default function Waitlist() {
     }
   };
   return (
-    <section className="p-5 sm:px-8 sm:py-7" aria-labelledby="waitlist-title">
-      {saved ? (
-        <div role="status">
-          <h2
-            id="waitlist-title"
-            className="text-[21px] font-medium tracking-[-0.025em]"
-          >
-            Вы в листе ожидания
-          </h2>
-          <p className="text-[12px] text-[#D2D0CB] mt-2">
-            Сообщим о запуске в Telegram.
-          </p>
-        </div>
-      ) : (
-        <>
-          <button
-            id="waitlist-title"
-            type="button"
-            aria-expanded={open}
-            aria-controls="waitlist-form"
-            onClick={() => setOpen(!open)}
-            className="min-h-11 w-full flex justify-between items-center gap-4 text-left text-[18px] sm:text-[24px] font-medium tracking-[-0.025em] rounded-[12px]"
-          >
-            Добавиться в лист ожидания
-            <ArrowRight size={17} aria-hidden="true" className="shrink-0" />
+    <section id="waitlist" className={styles.waitlistContent} aria-labelledby="waitlist-title">
+      <div className={styles.waitlistCopy}>
+        <p className={styles.eyebrow}>РАННИЙ ДОСТУП</p>
+        <h2 id="waitlist-title">
+          {saved ? "Вы в листе ожидания" : <><span className={styles.desktopCopy}>Присоединиться к листу ожидания</span><span className={styles.mobileCopy}>Будь среди первых.</span></>}
+        </h2>
+        <p role={saved ? "status" : undefined}>
+          {saved ? "Сообщим о запуске в Telegram." : <><span className={styles.desktopCopy}>Оставь Telegram — сообщим, когда откроется доступ.</span><span className={styles.mobileCopy}>Оставь Telegram — сообщим о запуске UNIT.</span></>}
+        </p>
+      </div>
+      {!saved && <form id="waitlist-form" onSubmit={submit} aria-busy={busy} className={styles.waitlistForm}>
+        <label htmlFor="waitlist-telegram">Ваш Telegram</label>
+        <div className={styles.waitlistFields}>
+          <input id="waitlist-telegram" name="telegram" type="text" inputMode="text" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={200} value={telegram} onChange={(event) => setTelegram(event.target.value)} aria-invalid={!!error} aria-describedby={error ? "waitlist-error" : "waitlist-purpose"} placeholder="@username" />
+          <button type="submit" disabled={busy || !telegram.trim()}>
+            {busy && <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}
+            Записаться
           </button>
-          <form
-            id="waitlist-form"
-            hidden={!open}
-            onSubmit={submit}
-            aria-busy={busy}
-            className="mt-5 max-w-[480px]"
-          >
-            <label
-              htmlFor="waitlist-telegram"
-              className="block text-[13px] mb-2"
-            >
-              Ваш Telegram
-            </label>
-            <input
-              id="waitlist-telegram"
-              name="telegram"
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              maxLength={200}
-              value={telegram}
-              onChange={(event) => setTelegram(event.target.value)}
-              aria-invalid={!!error}
-              aria-describedby={error ? "waitlist-error" : "waitlist-purpose"}
-              placeholder="@username"
-              className="w-full rounded-[12px] border border-[#E5E3DE] bg-white text-[#17161A] px-3 py-[11px] text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#17161A]"
-            />
-            <div hidden aria-hidden="true">
-              <label htmlFor="waitlist-website">Website</label>
-              <input
-                id="waitlist-website"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-              />
-            </div>
-            <p
-              id="waitlist-purpose"
-              className="text-[11px] text-[#D2D0CB] mt-2"
-            >
-              Только для сообщения о запуске UNIT.
-            </p>
-            {error && (
-              <p id="waitlist-error" role="alert" className="text-[12px] mt-3">
-                {error}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={busy || !telegram.trim()}
-              className="mt-4 w-full min-h-11 flex justify-center items-center gap-2 rounded-full bg-white text-[#17161A] text-[13px] font-medium px-[14px] py-[8px] disabled:opacity-40"
-            >
-              {busy && (
-                <Loader2
-                  size={14}
-                  aria-hidden="true"
-                  className="animate-spin motion-reduce:animate-none"
-                />
-              )}
-              Записаться
-            </button>
-          </form>
-        </>
-      )}
+        </div>
+        <div hidden aria-hidden="true"><label htmlFor="waitlist-website">Website</label><input id="waitlist-website" name="website" tabIndex={-1} autoComplete="off" /></div>
+        <p id="waitlist-purpose" className={styles.waitlistPurpose}>Только чтобы сообщить о запуске UNIT.</p>
+        {error && <p id="waitlist-error" role="alert" className={styles.waitlistError}>{error}</p>}
+      </form>}
     </section>
   );
 }

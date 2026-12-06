@@ -25,7 +25,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(origin);
   assert.equal(await page.locator("h1").count(), 1);
-  assert.match(await page.locator("h1").innerText(), /UNIT Artist/);
+  assert.match(await page.locator("h1").innerText(), /UNIT ARTIST/);
   assert.equal(
     await page.locator("h1 > *").count(),
     0,
@@ -38,12 +38,6 @@ try {
   assert.equal(
     await logoDot.evaluate((element) => getComputedStyle(element).color),
     "rgb(226, 58, 52)",
-  );
-  assert.equal(
-    await page
-      .getByRole("button", { name: "Добавиться в лист ожидания", exact: true })
-      .getAttribute("aria-expanded"),
-    "true",
   );
   assert.equal(await page.getByLabel("Ваш Telegram").isVisible(), true);
   assert.equal(
@@ -83,19 +77,8 @@ try {
         getComputedStyle(element.nextElementSibling).fontSize,
       ),
     }));
-    const priorHeading =
-      width <= 639
-        ? Math.min(60, Math.max(42, width * 0.11))
-        : Math.min(96, Math.max(54, width * 0.068));
-    const priorSubtitle = Math.min(25, Math.max(18, width * 0.018));
-    assert.ok(
-      Math.abs(sizes.heading - priorHeading * 0.8) < 0.02,
-      `heading reduced 20% at ${width}`,
-    );
-    assert.ok(
-      Math.abs(sizes.subtitle - priorSubtitle * 0.8) < 0.02,
-      `subtitle reduced 20% at ${width}`,
-    );
+    assert.equal(sizes.heading, width < 360 ? 44 : width < 1024 ? 50 : width < 1280 ? 76 : 88);
+    assert.equal(sizes.subtitle, width < 1024 ? 15 : 19);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -104,7 +87,7 @@ try {
     );
   }
   const art = await page
-    .getByRole("region", { name: "UNIT Artist" })
+    .getByRole("region", { name: "UNIT ARTIST" })
     .boundingBox();
   const login = await page.locator("#login").boundingBox();
   assert.ok(login.x >= art.x + art.width - 1, "desktop login right of artwork");
@@ -227,12 +210,6 @@ try {
     [],
     "no external marketing requests before interaction",
   );
-  await page.getByRole("link", { name: "Войти", exact: true }).click();
-  assert.equal(
-    new URL(page.url()).hash,
-    "#login",
-    "artwork overlay keeps the login link clickable",
-  );
   await page
     .locator("#login")
     .getByRole("button", { name: "Забыли пароль?", exact: true })
@@ -266,6 +243,7 @@ try {
     await page.getByText("Вы в листе ожидания", { exact: true }).count(),
     0,
   );
+  await page.route("**/api/waitlist", route => route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }), { times: 1 });
   await waitlist
     .getByRole("button", { name: "Записаться", exact: true })
     .click();
