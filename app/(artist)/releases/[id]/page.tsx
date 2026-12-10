@@ -1,5 +1,7 @@
 "use client";
 
+import { formatTrackDuration } from "@/lib/releaseRequirements";
+
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -188,6 +190,11 @@ export default function ReleasePage({ params }: { params: Promise<{ id: string }
             <div className="text-[20px] font-medium tracking-[-0.01em] truncate">
               {release.title}
             </div>
+            {release.genre && release.duration_seconds && release.track_version && (
+              <p className="mt-2 text-[13px] text-[#6E6D73]">
+                {release.genre} · {formatTrackDuration(release.duration_seconds)} · {release.track_version === "instrumental" ? "Инструментальный" : "Полный трек"}
+              </p>
+            )}
             <div className="flex items-center gap-[6px] text-[13px] text-[#6E6D73] mt-[3px]">
               <CalendarDays className="w-[14px] h-[14px] shrink-0" strokeWidth={1.75} />
               {formatPlannedDate(release.planned_date) ?? (

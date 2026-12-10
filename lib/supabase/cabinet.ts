@@ -1,5 +1,6 @@
 "use client";
 
+import { RELEASE_GENRES, validateMaster, validateReleaseCover, type TrackVersion } from "../releaseRequirements";
 import { getSupabase } from "./client";
 import { attachAssetToRelease } from "./assetGrants";
 import { BUCKET, buildStoragePath, uploadAsset, type Asset, type AssetKind } from "./uploads";
@@ -101,6 +102,9 @@ export interface ReleaseRow {
   approved_by: string | null;
   approved_at: string | null;
   cover_path: string | null;
+  genre?: string | null;
+  duration_seconds?: number | null;
+  track_version?: TrackVersion | null;
   created_at: string;
   moderation_status: "pending" | "passed" | "needs_changes";
   moderation_checks: Partial<Record<"lyrics" | "drugs" | "violence" | "profanity", boolean>>;
@@ -164,10 +168,11 @@ export interface CreateReleaseArgs {
   title: string;
   /** планируемая дата релиза, YYYY-MM-DD */
   plannedDate?: string | null;
-  cover?: File | null;
-  audio?: File | null;
-  /** id аудио-ассетов из демо, которые прикрепляем к релизу */
-  demoAssetIds?: string[];
+  cover: File;
+  audio: File;
+  metadata: { genre: string; durationSeconds: number; version: TrackVersion };
+  lyrics?: File | null;
+  documents?: File[];
   onProgress?: (percent: number) => void;
 }
 
@@ -180,9 +185,21 @@ export async function createRelease({
   plannedDate,
   cover,
   audio,
-  demoAssetIds,
+  metadata,
+  lyrics,
+  documents = [],
   onProgress,
 }: CreateReleaseArgs): Promise<ReleaseView> {
+  if (!title.trim() || !RELEASE_GENRES.some((genre) => genre === metadata.genre) ||
+      !Number.isInteger(metadata.durationSeconds) ||
+      metadata.durationSeconds < 1 || metadata.durationSeconds > 599999 ||
+      !["full", "instrumental"].includes(metadata.version)) {
+    throw new Error("Проверьте название, жанр, тип и хронометраж трека.");
+  }
+  if (metadata.version === "full" && !lyrics) {
+    throw new Error("Для полного трека нужен текст песни.");
+  }
+  await Promise.all([validateMaster(audio), validateReleaseCover(cover)]);
   const supabase = getSupabase();
   const user = await requireUser();
   // Без org_id релиз не попадёт в кабинет лейбла и менеджер его не увидит
@@ -210,6 +227,9 @@ export async function createRelease({
       status: "pending_approval",
       planned_date: plannedDate || null,
       cover_path: coverPath,
+      genre: metadata.genre,
+      duration_seconds: metadata.durationSeconds,
+      track_version: metadata.version,
     })
     .select()
     .single();
@@ -219,17 +239,12 @@ export async function createRelease({
   }
   const release = data as ReleaseRow;
 
-  // 3. Аудио: загруженный файл (resumable) как ассет релиза
-  if (audio) {
-    const asset = await uploadAsset({ file: audio, kind: "audio", title: audio.name, onProgress });
-    await attachAssetToRelease(asset.id, release.id);
+  await addReleaseAsset(release.id, audio, "audio", onProgress);
+  if (metadata.version === "full" && lyrics) {
+    await addReleaseAsset(release.id, lyrics, "document");
   }
-
-  // 4. Выбранные демо привязываем к релизу
-  if (demoAssetIds && demoAssetIds.length > 0) {
-    for (const assetId of demoAssetIds) {
-      await attachAssetToRelease(assetId, release.id);
-    }
+  for (const document of documents) {
+    await addReleaseAsset(release.id, document, "document");
   }
 
   return { ...release, coverUrl: await signCover(release.cover_path) };

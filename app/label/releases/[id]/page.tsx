@@ -1,5 +1,7 @@
 "use client";
 
+import { formatTrackDuration } from "@/lib/releaseRequirements";
+
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -323,6 +325,11 @@ function ReleaseInner({ org, releaseId }: { org: MyOrg; releaseId: string }) {
             </h2>
             <Badge label={s.label} cls={s.cls} dot />
 
+            {release.genre && release.duration_seconds && release.track_version && (
+              <p className="mt-2 text-[13px] text-[#6E6D73]">
+                {release.genre} · {formatTrackDuration(release.duration_seconds)} · {release.track_version === "instrumental" ? "Инструментальный" : "Полный трек"}
+              </p>
+            )}
             <dl className="mt-4 space-y-[10px] text-[12.5px]">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-[#A6A5AB] dark:text-[#6E6D73] flex items-center gap-1.5">

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, DragEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import ReleaseMaterials, { MATERIAL_DRAG_TYPE, type ReleaseSlot } from "./ReleaseMaterials";
+import { getSignedUrl, type Asset } from "@/lib/supabase/uploads";
+import { getSupabase } from "@/lib/supabase/client";
+import { releaseDraft } from "@/lib/releaseDraft";
 import {
-  X,
   Plus,
   Trash2,
   FileAudio,
@@ -13,20 +15,10 @@ import {
   Check,
   ImagePlus,
   Paperclip,
-  Disc3,
-  Music,
   Loader2,
 } from "lucide-react";
-import { useDemos } from "@/components/artist/DemoContext";
+import { parseTrackDuration, RELEASE_GENRES, validateMaster, validateReleaseCover, type TrackVersion } from "@/lib/releaseRequirements";
 import { createRelease } from "@/lib/supabase/cabinet";
-
-interface ReleaseUploadModalProps {
-  open: boolean;
-  onClose: () => void;
-  releaseTitle?: string;
-  /** релиз создан и сохранён — родитель перезагружает список */
-  onSubmit?: () => void;
-}
 
 interface CoAuthor {
   id: number;
@@ -60,7 +52,6 @@ function UploadField({
   onFile: (f: File | null) => void;
 }) {
   const [dragging, setDragging] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -70,8 +61,7 @@ function UploadField({
   };
 
   return (
-    <div
-      onClick={() => inputRef.current?.click()}
+    <label
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -81,7 +71,7 @@ function UploadField({
         setDragging(false);
       }}
       onDrop={handleDrop}
-      className={`flex items-center gap-3 rounded-[12px] border border-dashed px-4 py-[14px] cursor-pointer transition ${
+      className={`flex items-center gap-3 rounded-[12px] border border-dashed px-4 py-[14px] cursor-pointer focus-within:ring-2 focus-within:ring-[#17161A] transition ${
         dragging
           ? "border-[#17161A] bg-[#F0EEEA]"
           : file
@@ -90,11 +80,11 @@ function UploadField({
       }`}
     >
       <input
-        ref={inputRef}
         type="file"
         accept={accept}
-        className="hidden"
-        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+        className="sr-only"
+        aria-label={label}
+        onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onFile(file); }}
       />
       <span
         className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 ${
@@ -109,7 +99,7 @@ function UploadField({
           {file ? file.name : hint}
         </div>
       </div>
-    </div>
+    </label>
   );
 }
 
@@ -195,12 +185,30 @@ function MultiFileField({
   );
 }
 
-export default function ReleaseUploadModal({
-  open,
-  onClose,
-  releaseTitle = "Релиз",
-  onSubmit,
-}: ReleaseUploadModalProps) {
+interface BuilderDraft {
+  title: string;
+  plannedDate: string;
+  cover: File | null;
+  audio: File | null;
+  lyrics: File | null;
+  copyrightHolder: string;
+  coAuthors: CoAuthor[];
+  docs: File[];
+  genre: string;
+  duration: string;
+  version: TrackVersion;
+}
+
+async function draftOwner() {
+  const { data, error } = await getSupabase().auth.getUser();
+  if (error || !data.user) throw new Error("Войдите, чтобы работать с черновиком.");
+  return data.user.id;
+}
+
+export default function ReleaseBuilder({ onClose, onSubmit }: {
+  onClose: () => void;
+  onSubmit: () => void;
+}) {
   const [title, setTitle] = useState("");
   const [plannedDate, setPlannedDate] = useState("");
   const [cover, setCover] = useState<File | null>(null);
@@ -212,55 +220,142 @@ export default function ReleaseUploadModal({
     { id: 1, name: "KXDE", role: "Автор музыки", share: "100" },
   ]);
   const [docs, setDocs] = useState<File[]>([]);
-  const [demoIds, setDemoIds] = useState<string[]>([]);
+  const [genre, setGenre] = useState("");
+  const [duration, setDuration] = useState("");
+  const [version, setVersion] = useState<TrackVersion>("full");
+  const [coverError, setCoverError] = useState("");
+  const [masterError, setMasterError] = useState("");
+  const coverRequest = useRef(0);
+  const masterRequest = useRef(0);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
-  const { demos } = useDemos();
 
-  // Сброс полей при каждом открытии
-  useEffect(() => {
-    if (open) {
-      setTitle(releaseTitle && releaseTitle !== "Новый релиз" ? releaseTitle : "");
-      setPlannedDate("");
-      setCover(null);
-      setCoverPreview(null);
-      setAudio(null);
-      setLyrics(null);
-      setCopyrightHolder("");
-      setCoAuthors([{ id: 1, name: "KXDE", role: "Автор музыки", share: "100" }]);
-      setDocs([]);
-      setDemoIds([]);
-      setBusy(false);
-      setProgress(null);
-      setUploadError(null);
-    }
-  }, [open]);
+  const [materials, setMaterials] = useState<Asset[]>([]);
+  const [materialStatus, setMaterialStatus] = useState("");
+  const [working, setWorking] = useState(false);
+  const [draftStatus, setDraftStatus] = useState("");
+  const operations = useRef(false);
 
-  const toggleDemo = (id: string) =>
-    setDemoIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-
-  // Превью обложки (объектный URL живёт, пока выбран файл)
-  useEffect(() => {
-    if (!cover) {
-      setCoverPreview(null);
+  async function addMaterial(asset: Asset, slot: ReleaseSlot) {
+    const compatible = (slot === "master" && asset.kind === "audio") ||
+      (slot === "cover" && asset.kind === "photo") ||
+      ((slot === "documents" || slot === "lyrics") && asset.kind === "document");
+    if (!compatible || (slot === "lyrics" && version !== "full")) {
+      setMaterialStatus("Этот файл не подходит для выбранного поля.");
       return;
     }
-    const url = URL.createObjectURL(cover);
-    setCoverPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [cover]);
+    if (busy || operations.current) return;
+    operations.current = true;
+    setWorking(true);
+    setMaterialStatus("Читаем файл из библиотеки…");
+    try {
+      const response = await fetch(await getSignedUrl(asset.storage_path, 120));
+      if (!response.ok) throw new Error("Не удалось прочитать файл из библиотеки.");
+      const blob = await response.blob();
+      const name = asset.storage_path.split("/").at(-1)?.replace(/^\d+-/, "") || "material";
+      const file = new File([blob], name, { type: blob.type });
+      if (slot === "master") { await validateMaster(file); setAudio(file); setMasterError(""); }
+      if (slot === "cover") { await validateReleaseCover(file); setCover(file); setCoverPreview(URL.createObjectURL(file)); setCoverError(""); }
+      if (slot === "lyrics") setLyrics(file);
+      if (slot === "documents") setDocs((previous) => previous.some((item) =>
+        item.name === file.name && item.size === file.size) ? previous : [...previous, file]);
+      setMaterialStatus(`Добавлен файл: ${asset.title || name}`);
+    } catch (error) {
+      setMaterialStatus(error instanceof Error ? error.message : "Не удалось добавить файл.");
+    } finally {
+      operations.current = false;
+      setWorking(false);
+    }
+  }
 
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  function allowMaterialDrop(event: DragEvent) {
+    if (event.dataTransfer.types.includes(MATERIAL_DRAG_TYPE)) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    }
+  }
+
+  function dropMaterial(event: DragEvent, slot: ReleaseSlot) {
+    const id = event.dataTransfer.getData(MATERIAL_DRAG_TYPE);
+    if (!id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const material = materials.find((asset) => asset.id === id);
+    if (material) void addMaterial(material, slot);
+  }
+
+  async function manageDraft(action: "read" | "save") {
+    if (busy || operations.current) return;
+    operations.current = true;
+    setWorking(true);
+    try {
+      const owner = await draftOwner();
+      if (action === "save") {
+        await releaseDraft<BuilderDraft>(owner, "save", {
+          title, plannedDate, cover, audio, lyrics, copyrightHolder, coAuthors, docs, genre, duration, version,
+        });
+        setDraftStatus("Черновик сохранён в этом браузере.");
+      } else {
+        const draft = await releaseDraft<BuilderDraft>(owner, "read");
+        if (!draft) { setDraftStatus("В этом браузере нет сохранённого черновика."); return; }
+        setTitle(draft.title);
+        setPlannedDate(draft.plannedDate);
+        setGenre(draft.genre);
+        setDuration(draft.duration);
+        setVersion(draft.version);
+        setLyrics(draft.lyrics);
+        setCopyrightHolder(draft.copyrightHolder);
+        setCoAuthors(draft.coAuthors);
+        setDocs(draft.docs);
+        await Promise.all([draft.cover ? pickCover(draft.cover) : Promise.resolve(), pickMaster(draft.audio)]);
+        if (!draft.cover) { setCover(null); setCoverPreview(null); setCoverError(""); }
+        setDraftStatus("Черновик восстановлен.");
+      }
+    } catch {
+      setDraftStatus("Не удалось открыть хранилище черновиков. Проверьте доступное место и настройки браузера.");
+    } finally {
+      operations.current = false;
+      setWorking(false);
+    }
+  }
+
+  async function pickCover(file: File) {
+    const request = ++coverRequest.current;
+    setCover(null);
+    setCoverPreview(null);
+    setCoverError("");
+    try {
+      await validateReleaseCover(file);
+      if (request === coverRequest.current) {
+        setCover(file);
+        setCoverPreview(URL.createObjectURL(file));
+      }
+    } catch (error) {
+      if (request === coverRequest.current) setCoverError((error as Error).message);
+    }
+  }
+
+  async function pickMaster(file: File | null) {
+    const request = ++masterRequest.current;
+    setAudio(null);
+    setMasterError("");
+    if (!file) return;
+    try {
+      await validateMaster(file);
+      if (request === masterRequest.current) setAudio(file);
+    } catch (error) {
+      if (request === masterRequest.current) setMasterError((error as Error).message);
+    }
+  }
+
+  useEffect(() => () => {
+    if (coverPreview) URL.revokeObjectURL(coverPreview);
+  }, [coverPreview]);
+  useEffect(() => () => {
+    coverRequest.current++;
+    masterRequest.current++;
+  }, []);
 
   const totalShare = coAuthors.reduce(
     (sum, a) => sum + (parseFloat(a.share) || 0),
@@ -282,11 +377,18 @@ export default function ReleaseUploadModal({
   const removeAuthor = (id: number) =>
     setCoAuthors((prev) => prev.filter((a) => a.id !== id));
 
-  const hasAudio = Boolean(audio) || demoIds.length > 0;
-  const canSubmit = title.trim().length > 0 && hasAudio && shareOk;
+  const durationSeconds = parseTrackDuration(duration);
+  const missing = !title.trim() ? "Впишите название релиза"
+    : !genre ? "Выберите жанр"
+    : !durationSeconds ? "Укажите хронометраж в формате ММ:СС"
+    : !audio ? "Добавьте мастер WAV"
+    : !cover ? "Добавьте обложку 3000×3000"
+    : version === "full" && !lyrics ? "Добавьте текст песни"
+    : !shareOk ? "Доли должны составлять 100%" : "";
+  const canSubmit = !missing;
 
   const handleSubmit = async () => {
-    if (busy) return;
+    if (busy || operations.current || !canSubmit || !audio || !cover || !durationSeconds) return;
     setBusy(true);
     setUploadError(null);
     if (audio) setProgress(0);
@@ -296,11 +398,13 @@ export default function ReleaseUploadModal({
         plannedDate,
         cover,
         audio,
-        demoAssetIds: demoIds,
+        metadata: { genre, durationSeconds, version },
+        lyrics: version === "full" ? lyrics : null,
+        documents: docs,
         onProgress: audio ? setProgress : undefined,
       });
-      onSubmit?.();
-      onClose();
+      try { await releaseDraft(await draftOwner(), "delete"); } catch { /* The release was already sent. */ }
+      onSubmit();
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Не удалось создать релиз");
     } finally {
@@ -310,50 +414,17 @@ export default function ReleaseUploadModal({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-          />
-          <motion.div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Загрузка релиза ${releaseTitle}`}
-              onClick={(e) => e.stopPropagation()}
-              initial={{ scale: 0.98, y: 24 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.98, y: 24 }}
-              transition={{ type: "spring", damping: 26, stiffness: 320 }}
-              className="bg-white w-full sm:max-w-[560px] max-h-[90vh] sm:max-h-[86vh] overflow-y-auto rounded-t-[20px] sm:rounded-[16px] border-[0.5px] border-[#ECEAE5] shadow-[0_20px_60px_rgba(0,0,0,0.18)]"
-            >
-              {/* Header */}
-              <div className="sticky top-0 bg-white/95 backdrop-blur-sm flex items-center justify-between px-[22px] py-[18px] border-b-[0.5px] border-[#ECEAE5] z-10">
-                <div>
-                  <div className="text-[12px] text-[#A6A5AB]">Загрузка релиза</div>
-                  <div className="text-[17px] font-medium tracking-[-0.01em]">
-                    {title.trim() || "Новый релиз"}
-                  </div>
-                </div>
-                <button
-                  onClick={onClose}
-                  aria-label="Закрыть"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#6E6D73] hover:bg-[#F0EEEA] transition"
-                >
-                  <X className="w-[18px] h-[18px]" strokeWidth={2} />
-                </button>
-              </div>
-
+    <div>
+      <button type="button" onClick={onClose} disabled={busy || working} className="mb-3 rounded-full border border-[#E5E3DE] px-4 py-2 text-sm">← К релизам</button>
+      <h1 className="mb-4 text-[24px] font-medium">Конструктор релиза</h1>
+      <div className="grid gap-4 lg:grid-cols-[minmax(230px,1fr)_minmax(0,2fr)]">
+        <ReleaseMaterials assets={materials} onLoaded={setMaterials} onAdd={addMaterial} allowsLyrics={version === "full"} busy={busy || working} />
+        <section aria-label="Состав релиза" className="min-w-0 rounded-[16px] border-[0.5px] border-[#ECEAE5] bg-white">
+          <div className="px-[22px] pt-5">
+            <h2 className="text-[17px] font-medium">Состав релиза</h2>
+            <p role="status" className="mt-1 text-[13px] text-[#6E6D73]">{materialStatus}</p>
+          </div>
+          <fieldset className="min-w-0" disabled={busy || working}>
               <div className="px-[22px] py-5 space-y-6">
                 {/* Название */}
                 <section className="space-y-3">
@@ -369,6 +440,28 @@ export default function ReleaseUploadModal({
                     />
                   </label>
 
+                  <label className="block text-[13px]">
+                    Жанр
+                    <select className="mt-1 block w-full rounded-[12px] border border-[#E5E3DE] p-3" value={genre} onChange={(e) => setGenre(e.target.value)}>
+                      <option value="">Выберите жанр</option>
+                      {RELEASE_GENRES.map((choice) => <option key={choice}>{choice}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-[13px]">
+                    Хронометраж трека (ММ:СС)
+                    <input className="mt-1 block w-full rounded-[12px] border border-[#E5E3DE] p-3" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="03:45" maxLength={7} />
+                  </label>
+                  <label className="block text-[13px]">
+                    Тип трека
+                    <select className="mt-1 block w-full rounded-[12px] border border-[#E5E3DE] p-3" value={version} onChange={(e) => {
+                      const next = e.target.value as TrackVersion;
+                      setVersion(next);
+                      if (next === "instrumental") setLyrics(null);
+                    }}>
+                      <option value="full">Полный трек</option>
+                      <option value="instrumental">Инструментальный</option>
+                    </select>
+                  </label>
                   <label className="block">
                     <span className="flex items-center justify-between mb-[7px]">
                       <span className="text-[13px] font-medium text-[#6E6D73]">Дата релиза</span>
@@ -384,20 +477,25 @@ export default function ReleaseUploadModal({
                 </section>
 
                 {/* Обложка */}
-                <section className="space-y-3">
+                <section className="space-y-3" onDragOver={allowMaterialDrop} onDrop={(event) => dropMaterial(event, "cover")}>
                   <div className="text-[13px] font-medium text-[#6E6D73]">
                     Обложка релиза
                   </div>
-                  <div
-                    onClick={() => coverInputRef.current?.click()}
-                    className="flex items-center gap-4 rounded-[12px] border border-dashed border-[#D2D0CB] hover:border-[#17161A]/50 hover:bg-[#FAFAF9] p-3 cursor-pointer transition"
+                  <label
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const file = event.dataTransfer.files[0];
+                      if (file) void pickCover(file);
+                    }}
+                    className="flex items-center gap-4 rounded-[12px] border border-dashed border-[#D2D0CB] hover:border-[#17161A]/50 hover:bg-[#FAFAF9] p-3 cursor-pointer focus-within:ring-2 focus-within:ring-[#17161A] transition"
                   >
                     <input
-                      ref={coverInputRef}
                       type="file"
                       accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                      className="hidden"
-                      onChange={(e) => setCover(e.target.files?.[0] ?? null)}
+                      className="sr-only"
+                      aria-label="Обложка релиза"
+                      onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void pickCover(file); }}
                     />
                     <span className="w-[64px] h-[64px] rounded-[12px] shrink-0 overflow-hidden bg-[#F0EEEA] flex items-center justify-center">
                       {coverPreview ? (
@@ -415,7 +513,9 @@ export default function ReleaseUploadModal({
                         {cover ? cover.name : "JPG или PNG · 3000×3000"}
                       </div>
                     </div>
-                  </div>
+                  </label>
+                  {cover && <button type="button" className="text-xs underline" onClick={() => { coverRequest.current++; setCover(null); setCoverPreview(null); }}>Убрать обложку</button>}
+                  {coverError && <p role="alert" className="text-[13px] text-[#A62018]">{coverError}</p>}
                 </section>
 
                 {/* Files */}
@@ -423,81 +523,24 @@ export default function ReleaseUploadModal({
                   <div className="text-[13px] font-medium text-[#6E6D73]">
                     Файлы
                   </div>
-                  <UploadField
+                  <div onDragOver={allowMaterialDrop} onDrop={(event) => dropMaterial(event, "master")}><UploadField
                     icon={<FileAudio className="w-[18px] h-[18px]" strokeWidth={1.75} />}
-                    label="Загрузить аудио"
-                    hint="WAV, FLAC или MP3 · до 100 МБ"
-                    accept="audio/*,.wav,.flac,.mp3,.aiff"
+                    label="Загрузить мастер"
+                    hint="Только WAV"
+                    accept=".wav,audio/wav,audio/x-wav"
                     file={audio}
-                    onFile={setAudio}
-                  />
-                  <UploadField
+                    onFile={pickMaster}
+                  /></div>
+                  {audio && <button type="button" className="text-xs underline" onClick={() => void pickMaster(null)}>Убрать мастер</button>}
+                  {masterError && <p role="alert" className="text-[13px] text-[#A62018]">{masterError}</p>}
+                  {version === "full" && <div onDragOver={allowMaterialDrop} onDrop={(event) => dropMaterial(event, "lyrics")}><UploadField
                     icon={<FileText className="w-[18px] h-[18px]" strokeWidth={1.75} />}
                     label="Загрузить текст"
                     hint="Текст песни · TXT, PDF или DOCX"
                     accept=".txt,.pdf,.doc,.docx,.rtf"
                     file={lyrics}
                     onFile={setLyrics}
-                  />
-                </section>
-
-                {/* Треки из демо */}
-                <section className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-[13px] font-medium text-[#6E6D73]">
-                      <Music className="w-[15px] h-[15px]" strokeWidth={1.75} />
-                      Треки из демо
-                    </div>
-                    {demoIds.length > 0 && (
-                      <span className="text-[12px] font-medium text-[#166B49]">
-                        Выбрано: {demoIds.length}
-                      </span>
-                    )}
-                  </div>
-                  {demos.length === 0 ? (
-                    <p className="text-[12px] text-[#A6A5AB]">
-                      Демо пока нет — добавьте их на странице ДЕМО.
-                    </p>
-                  ) : (
-                    <div className="space-y-2 max-h-[188px] overflow-y-auto pr-1">
-                      {demos.map((d) => {
-                        const on = demoIds.includes(d.id);
-                        return (
-                          <button
-                            key={d.id}
-                            onClick={() => toggleDemo(d.id)}
-                            className={`w-full flex items-center gap-3 rounded-[12px] border px-3 py-[9px] transition text-left ${
-                              on
-                                ? "border-[#1F9D6B]/50 bg-[#E9F6EF]"
-                                : "border-[#E5E3DE] bg-white hover:border-[#D2D0CB]"
-                            }`}
-                          >
-                            <span
-                              className="relative w-9 h-9 rounded-[12px] shrink-0 overflow-hidden flex items-center justify-center"
-                              style={{ background: d.gradient }}
-                            >
-                              {d.image ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={d.image} alt={d.title} className="absolute inset-0 w-full h-full object-cover" />
-                              ) : (
-                                <Disc3 className="w-[18px] h-[18px] text-white/75" strokeWidth={1.5} />
-                              )}
-                            </span>
-                            <span className="text-[13.5px] font-medium text-[#17161A] truncate flex-1">
-                              {d.title}
-                            </span>
-                            <span
-                              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                                on ? "bg-[#1F9D6B] text-white" : "border border-[#D2D0CB] text-transparent"
-                              }`}
-                            >
-                              {on ? <Check className="w-[14px] h-[14px]" strokeWidth={2.5} /> : <Plus className="w-[14px] h-[14px] text-[#A6A5AB]" strokeWidth={2} />}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                  />{lyrics && <button type="button" className="mt-2 text-xs underline" onClick={() => setLyrics(null)}>Убрать текст</button>}</div>}
                 </section>
 
                 {/* Copyright holder */}
@@ -540,7 +583,7 @@ export default function ReleaseUploadModal({
 
                   <div className="space-y-2">
                     {coAuthors.map((a) => (
-                      <div key={a.id} className="flex items-center gap-2">
+                      <div key={a.id} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                         <input
                           value={a.name}
                           onChange={(e) =>
@@ -600,7 +643,7 @@ export default function ReleaseUploadModal({
                 </section>
 
                 {/* Договора с со-авторами */}
-                <section className="space-y-3">
+                <section className="space-y-3" onDragOver={allowMaterialDrop} onDrop={(event) => dropMaterial(event, "documents")}>
                   <div className="flex items-center gap-2 text-[13px] font-medium text-[#6E6D73]">
                     <FileText className="w-[15px] h-[15px]" strokeWidth={1.75} />
                     Договора с со-авторами
@@ -619,6 +662,7 @@ export default function ReleaseUploadModal({
                 </section>
               </div>
 
+          </fieldset>
               {/* Footer */}
               <div className="sticky bottom-0 bg-white/95 backdrop-blur-sm px-[22px] py-[16px] border-t-[0.5px] border-[#ECEAE5]">
                 {uploadError && (
@@ -631,43 +675,31 @@ export default function ReleaseUploadModal({
                     <div className="h-full bg-[#17161A] rounded-full transition-all" style={{ width: `${progress}%` }} />
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-3">
+                <p role="status" className="mb-2 text-[12px] text-[#6E6D73]">{draftStatus}</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="text-[12px] text-[#A6A5AB]">
                     {busy
                       ? progress !== null
                         ? `Загрузка… ${progress}%`
                         : "Сохраняем…"
-                      : !title.trim()
-                      ? "Впишите название релиза"
-                      : !hasAudio
-                      ? "Добавьте аудио или выберите демо"
-                      : !shareOk
-                      ? "Доли должны составлять 100%"
-                      : "Готово к загрузке"}
+                      : missing || "Готово к отправке"}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={onClose}
-                      disabled={busy}
-                      className="text-[14px] font-medium text-[#6E6D73] px-[18px] py-[10px] rounded-full hover:bg-[#F0EEEA] transition disabled:opacity-40"
-                    >
-                      Отмена
-                    </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={busy || working} onClick={() => void manageDraft("read")} className="rounded-full px-3 py-2 text-xs underline">Открыть черновик</button>
+                    <button type="button" disabled={busy || working} onClick={() => void manageDraft("save")} className="rounded-full border border-[#E5E3DE] px-3 py-2 text-xs">Сохранить черновик</button>
                     <button
                       onClick={handleSubmit}
-                      disabled={!canSubmit || busy}
+                      disabled={!canSubmit || busy || working}
                       className="inline-flex items-center gap-2 bg-[#17161A] text-white font-medium text-[14px] px-[18px] py-[10px] rounded-full hover:bg-[#2A282E] transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {busy && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />}
-                      Загрузить релиз
+                      Отправить менеджеру
                     </button>
                   </div>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        </section>
+      </div>
+    </div>
   );
 }

@@ -40,6 +40,9 @@ export interface ArtistRow {
 }
 
 export interface ReleaseRow {
+  genre?: string | null;
+  duration_seconds?: number | null;
+  track_version?: "instrumental" | "full" | null;
   id: string;
   org_id: string | null;
   artist_id: string | null;
